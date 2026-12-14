@@ -36,9 +36,9 @@ def fetch_pill_page(page_no: int, rows: int) -> dict:
     try:
         response = httpx.get(PILL_LIST_URL, params=params, timeout=MFDS_TIMEOUT_SECONDS)
         response.raise_for_status()
-    except httpx.HTTPError:
+    except httpx.HTTPError as error:
         raise MfdsUnavailableError(
-            "식약처 API 호출 실패 (시간 초과, 연결 실패, HTTP 오류)"
+            f"식약처 API 호출 실패: {type(error).__name__}"
         ) from None
 
     try:
