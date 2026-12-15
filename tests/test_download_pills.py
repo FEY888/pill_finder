@@ -1,8 +1,15 @@
 from unittest.mock import patch
 
 import pytest
+from sqlmodel import Session, SQLModel, create_engine, select
 
-from scripts.download_pills import DownloadMismatchError, download_all_pills, trim_pill
+from app.models import Pill
+from scripts.download_pills import (
+    DownloadMismatchError,
+    download_all_pills,
+    save_pills,
+    trim_pill,
+)
 
 
 def fake_page(total_count: int, item_seqs: list[str]) -> dict:
@@ -67,3 +74,19 @@ def test_count_changed():
         pytest.raises(DownloadMismatchError, match="전체 건 수 바뀜"),
     ):
         download_all_pills()
+
+
+# 저장하면 기존 약을 지우고 새로 넣는다.
+def test_save_pills():
+    engine = create_engine("sqlite://")
+    SQLModel.metadata.create_all(engine)
+
+    pills = [trim_pill(item={"ITEM_SEQ": "1"}), trim_pill(item={"ITEM_SEQ": "1"})]
+    with patch("scripts.download_pills.engine", engine):
+        save_pills(pills=pills)
+        save_pills(pills=pills)
+
+    with Session(engine) as session:
+        saved = session.exec(select(Pill)).all()
+
+    assert len(saved) == 2
