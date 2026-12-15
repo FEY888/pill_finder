@@ -47,7 +47,7 @@ def download_all_pills() -> list[dict]:
             raise DownloadMismatchError("다운로드 중 전체 건 수 바뀜. 다시 실행할 것!")
         for item in page["items"]:
             pills.append(trim_pill(item=item))
-        
+
     # 식약처에서 0건을 돌려주면 약 검색 결과가 전부 사라지므로 실패로 본다.
     if total_count == 0:
         raise DownloadMismatchError("식약처가 0건을 돌려줌")
@@ -56,6 +56,7 @@ def download_all_pills() -> list[dict]:
             f"전체 {total_count}건 중 {len(pills)}건만 받았습니다."
         )
     return pills
+
 
 def save_pills(pills: list[dict]) -> None:
     # 지우기와 넣기를 트랜잭션으로 묶어서 넣다가 실패하면 지우기 전으로 되돌린다.
