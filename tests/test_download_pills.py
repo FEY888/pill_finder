@@ -54,3 +54,16 @@ def test_zero_count():
         pytest.raises(DownloadMismatchError, match="0건을"),
     ):
         download_all_pills()
+
+
+# 다운로드 받았는데 받은 전체 건 수가 달라졌을 때 (예: 1페이지 500, 2페이지 502)
+def test_count_changed():
+    pages = [
+        fake_page(total_count=501, item_seqs=["1"] * 500),
+        fake_page(total_count=502, item_seqs=["2"]),
+    ]
+    with (
+        patch("scripts.download_pills.fetch_pill_page", side_effect=pages),
+        pytest.raises(DownloadMismatchError, match="전체 건 수 바뀜"),
+    ):
+        download_all_pills()
