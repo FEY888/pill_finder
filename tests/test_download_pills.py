@@ -10,6 +10,7 @@ def fake_page(total_count: int, item_seqs: list[str]) -> dict:
     return {"totalCount": total_count, "items": items}
 
 
+# 다음페이지도 잘 다듬어지는지?
 def test_trim_next_pages():
     pages = [
         fake_page(total_count=501, item_seqs=["1"] * 500),
@@ -21,6 +22,7 @@ def test_trim_next_pages():
     assert pills[-1]["item_seq"] == "2"
 
 
+# 소문자로 잘 다듬어지는지?
 def test_trim_fields():
     item = {"ITEM_SEQ": "202200407", "PRINT_BACK": "", "BIZRNO": "1068649891"}
 
@@ -40,5 +42,15 @@ def test_count_mismatch():
     with (
         patch("scripts.download_pills.fetch_pill_page", side_effect=pages),
         pytest.raises(DownloadMismatchError, match="건만"),
+    ):
+        download_all_pills()
+
+
+# 식약처 장애로 0건을 받게 되면 저장하면 안되고 에러 던진다.
+def test_zero_count():
+    pages = [fake_page(total_count=0, item_seqs=[])]
+    with (
+        patch("scripts.download_pills.fetch_pill_page", side_effect=pages),
+        pytest.raises(DownloadMismatchError, match="0건을"),
     ):
         download_all_pills()
