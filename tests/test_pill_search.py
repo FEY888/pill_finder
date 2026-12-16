@@ -60,3 +60,24 @@ def test_ignores_space(memory_engine):
         pills = search_pills(session=session, imprint="HanmiLipidown120")
 
     assert [pill.item_seq for pill in pills] == ["1"]
+
+
+# 식약처에서 준 데이터에는 약 분할선도 글자처럼 포함시켜서 분할선은 각인이 아니고 약의 적힌 각인 그대로 검색해서 나오게 하기!(데이터 정제)
+def test_ignores_split_word(memory_engine):
+    with Session(memory_engine) as session:
+        session.add(Pill(item_seq="1", print_front="V분할선16"))
+        session.commit()
+
+        pills = search_pills(session=session, imprint="V16")
+
+    assert [pill.item_seq for pill in pills] == ["1"]
+
+
+def test_empty_imprint(memory_engine):
+    with Session(memory_engine) as session:
+        session.add(Pill(item_seq="1", print_front="KD", print_back="분할선"))
+        session.commit()
+
+        pills = search_pills(session=session, imprint=" ")
+
+    assert [pill.item_seq for pill in pills] == []
