@@ -37,3 +37,26 @@ def test_no_match(memory_engine):
         pills = search_pills(session=session, imprint="XYZ")
 
     assert pills == []
+
+
+# 대소문자 무시
+def test_ignores_case(memory_engine):
+    with Session(memory_engine) as session:
+        session.add(Pill(item_seq="1", print_front="a15"))
+        session.add(Pill(item_seq="2", print_front="A15"))
+        session.commit()
+
+        pills = search_pills(session=session, imprint="a15")
+
+    assert sorted([pill.item_seq for pill in pills]) == ["1", "2"]
+
+
+# 공백 무시
+def test_ignores_space(memory_engine):
+    with Session(memory_engine) as session:
+        session.add(Pill(item_seq="1", print_front="Hanmi Lipidown 120"))
+        session.commit()
+
+        pills = search_pills(session=session, imprint="HanmiLipidown120")
+
+    assert [pill.item_seq for pill in pills] == ["1"]
