@@ -1,6 +1,7 @@
 from unittest.mock import patch
 
 import pytest
+from sqlalchemy.exc import IntegrityError
 from sqlmodel import Session, SQLModel, create_engine, select
 
 from app.models import Pill
@@ -90,3 +91,21 @@ def test_save_pills():
         saved = session.exec(select(Pill)).all()
 
     assert len(saved) == 2
+
+
+# 새 데이터 넣다가 실패 시 롤백하여 기존 데이터는 그대로 남는다.
+def test_save_rollback():
+    engine = create_engine("sqlite://")
+    SQLModel.metadata.create_all(engine)
+
+    with patch("scripts.download_pills.engine", engine):
+        save_pills(pills=[trim_pill(item={"ITEM_SEQ": "1"})])
+
+        broken = [trim_pill(item={"ITEM_SEQ": "2"}), {"item_seq": None}]
+        with pytest.raises(IntegrityError):
+            save_pills(pills=broken)
+
+        with Session(engine) as session:
+            saved = session.exec(select(Pill)).all()
+
+        assert [pill.item_seq for pill in saved] == ["1"]
