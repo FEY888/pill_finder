@@ -73,6 +73,7 @@ def test_ignores_split_word(memory_engine):
     assert [pill.item_seq for pill in pills] == ["1"]
 
 
+# 각인 검색에 아무것도 입력 안했을 때 이상한 약이 검색되지 않게 빈 값 돌려줌!
 def test_empty_imprint(memory_engine):
     with Session(memory_engine) as session:
         session.add(Pill(item_seq="1", print_front="KD", print_back="분할선"))
@@ -80,4 +81,45 @@ def test_empty_imprint(memory_engine):
 
         pills = search_pills(session=session, imprint=" ")
 
-    assert [pill.item_seq for pill in pills] == []
+    assert pills == []
+
+
+# 약사가 대소문자까지 정확히 입력하면 그 약이 1등으로 나오게 하기
+def test_exact_first(memory_engine):
+    with Session(memory_engine) as session:
+        session.add(Pill(item_seq="1", print_front="A15"))
+        session.add(Pill(item_seq="2", print_front="a15"))
+        session.commit()
+
+        pills = search_pills(session=session, imprint="a15")
+
+    assert pills[0].item_seq == "2"
+
+
+# 정렬 되기전에 5개로 잘라버리는지? 5개로 잘 잘리는지? 테스트
+def test_exact_not_cut(memory_engine):
+    with Session(memory_engine) as session:
+        session.add(Pill(item_seq="1", print_front="A15"))
+        session.add(Pill(item_seq="2", print_front="A15"))
+        session.add(Pill(item_seq="3", print_front="A15"))
+        session.add(Pill(item_seq="4", print_front="A15"))
+        session.add(Pill(item_seq="5", print_front="A15"))
+        session.add(Pill(item_seq="6", print_front="a15"))
+        session.commit()
+
+        pills = search_pills(session=session, imprint="a15")
+
+    assert pills[0].item_seq == "6"
+    assert len(pills) == 5
+
+
+# 약 앞면 뿐만 아니라 뒷면에 각인이랑도 정확히 같은 약이 1등으로 되는지 테스트
+def test_exact_back(memory_engine):
+    with Session(memory_engine) as session:
+        session.add(Pill(item_seq="1", print_front="A15"))
+        session.add(Pill(item_seq="2", print_front="PV", print_back="a15"))
+        session.commit()
+
+        pills = search_pills(session=session, imprint="a15")
+
+    assert pills[0].item_seq == "2"
