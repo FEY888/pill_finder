@@ -1,0 +1,44 @@
+from typing import Literal
+
+from pydantic import BaseModel
+
+# 식약처 낱알 식별 데이터에 나오는 기본 색 16가지, 모양 11가지
+Color = Literal[
+    "하양",
+    "노랑",
+    "분홍",
+    "주황",
+    "파랑",
+    "갈색",
+    "연두",
+    "초록",
+    "투명",
+    "빨강",
+    "회색",
+    "보라",
+    "청록",
+    "자주",
+    "검정",
+    "남색",
+]
+Shape = Literal[
+    "원형",
+    "타원형",
+    "장방형",
+    "기타",
+    "팔각형",
+    "사각형",
+    "삼각형",
+    "마름모형",
+    "육각형",
+    "오각형",
+    "반원형",
+]
+
+
+# 비전 AI가 사진에서 읽어서 알려주는 알약 특징(각인, 색, 모양), 사진에 안 찍혔거나 흐려서 읽지 못한 특징은 None으로 둔다
+class PillFeatures(BaseModel):
+    imprint_front: str | None
+    imprint_back: str | None
+    color: Color | None
+    shape: Shape | None
