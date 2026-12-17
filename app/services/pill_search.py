@@ -26,7 +26,27 @@ def has_exact_case(pill: Pill, typed: str) -> bool:
     return False
 
 
-def search_pills(session: Session, imprint: str) -> list[Pill]:
+# 캡슐은 "노랑, 투명" 처럼 한 칸에 두 색이 들어있어서 쉼표로 + 공백으로 split한다.
+def has_color(pill: Pill, color: str) -> bool:
+    for colors in [pill.color_class1, pill.color_class2]:
+        if colors and color in colors.split(", "):
+            return True
+    return False
+
+
+# 색, 각인 대소문자 입력 등 맞는 것마다 1점씩 주고, 걸러내지 않고 점수로 판단해서 색을 잘못 읽어도 실제 찾는 약이 후보에서 빠지지 않게 한다.
+def score_pill(pill: Pill, typed: str, color: str | None) -> int:
+    score = 0
+    if has_exact_case(pill=pill, typed=typed):
+        score += 1
+    if color and has_color(pill=pill, color=color):
+        score += 1
+    return score
+
+
+def search_pills(
+    session: Session, imprint: str, color: str | None = None
+) -> list[Pill]:
     typed = clean_text(imprint)
     if not typed:
         return []
@@ -44,6 +64,8 @@ def search_pills(session: Session, imprint: str) -> list[Pill]:
         .order_by(Pill.id)
     )
     pills = session.exec(statement).all()
-    # 정렬한 뒤에 잘라야 정확환 약이 잘려나가는걸 방지할 수 있다.
-    ranked = sorted(pills, key=lambda pill: has_exact_case(pill, typed), reverse=True)
+    # 정렬한 뒤에 잘라야 정확한 약이 잘려나가는걸 방지할 수 있다.
+    ranked = sorted(
+        pills, key=lambda pill: score_pill(pill, typed, color), reverse=True
+    )
     return ranked[:MAX_CANDIDATES]

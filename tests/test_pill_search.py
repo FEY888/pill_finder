@@ -123,3 +123,57 @@ def test_exact_back(memory_engine):
         pills = search_pills(session=session, imprint="a15")
 
     assert pills[0].item_seq == "2"
+
+
+# 각인이 같은 약이 여러 개 일 경우 사진에서 읽은 색이 맞는 약의 순번을 올린다.
+def test_color_first(memory_engine):
+    with Session(memory_engine) as session:
+        session.add(Pill(item_seq="1", print_front="A15", color_class1="하양"))
+        session.add(Pill(item_seq="2", print_front="A15", color_class1="분홍"))
+        session.commit()
+
+        pills = search_pills(session=session, imprint="A15", color="분홍")
+
+    assert pills[0].item_seq == "2"
+
+
+# 색이 틀려도 약이 사라지면 안됨(조명 때문에 ai가 색을 잘못 인식 할 수도 있기때문 예: 하양 -> 분홍)
+def test_wrong_color(memory_engine):
+    with Session(memory_engine) as session:
+        session.add(Pill(item_seq="1", print_front="A15", color_class1="하양"))
+        session.commit()
+
+        pills = search_pills(session=session, imprint="A15", color="분홍")
+
+    assert [pill.item_seq for pill in pills] == ["1"]
+
+
+# 캡슐 약 색은 "노랑, 투명" 처럼 쉼표로 묶여 있어서 약사가 노랑 하나만 골라도 색 점수를 받아야 함.
+def test_comma_color(memory_engine):
+    with Session(memory_engine) as session:
+        session.add(Pill(item_seq="1", print_front="A15", color_class1="하양"))
+        session.add(Pill(item_seq="2", print_front="A15", color_class1="노랑, 투명"))
+        session.commit()
+
+        pills = search_pills(session=session, imprint="A15", color="노랑")
+
+    assert pills[0].item_seq == "2"
+
+
+# 앞뒤 색이 다른 약은 뒷면 색만 맞아도 색 점수 받게 하기
+def test_back_color(memory_engine):
+    with Session(memory_engine) as session:
+        session.add(Pill(item_seq="1", print_front="A15", color_class1="하양"))
+        session.add(
+            Pill(
+                item_seq="2",
+                print_front="A15",
+                color_class1="하양",
+                color_class2="분홍",
+            )
+        )
+        session.commit()
+
+        pills = search_pills(session=session, imprint="A15", color="분홍")
+
+    assert pills[0].item_seq == "2"
