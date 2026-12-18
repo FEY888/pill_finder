@@ -1,6 +1,10 @@
 from unittest.mock import patch
 
-from app.clients.llm import read_pill_photo
+import httpx
+import pytest
+from openai import APITimeoutError
+
+from app.clients.llm import LLMUnavailableError, read_pill_photo
 from app.schemas import PillFeatures
 
 
@@ -28,10 +32,25 @@ def test_send_original():
     assert image["detail"] == "original"
 
 
-# 사진에 환자 이름이 적혀 있는 경우가 많아서 OpenAI가 저장하지 않게 한다.
+# 약 봉지를 찍으면 사진에 환자 이름이 찍혀 있을 수 있어서 OpenAI가 저장하지 않게 한다.
 def test_not_stored():
     with patch("app.clients.llm.client") as mock_client:
         read_pill_photo(photo=b"fake photo", content_type="image/jpeg")
 
     sent = mock_client.responses.parse.call_args.kwargs
     assert sent["store"] is False
+
+
+# OpenAI가 시간 초과로 실패하면 LLMUnavailableError로 에러 발생시키기
+# 화면에서 사진 인식 실패! 직접 입력해 주세요로 서비스를 진행시킬 수 있다.
+def test_timeout_error():
+    timeout = APITimeoutError(
+        request=httpx.Request("POST", "https://api.openai.com/v1/responses")
+    )
+
+    with (
+        patch("app.clients.llm.client") as mock_client,
+        pytest.raises(LLMUnavailableError),
+    ):
+        mock_client.responses.parse.side_effect = timeout
+        read_pill_photo(photo=b"fake photo", content_type="image/jpeg")

@@ -1,6 +1,6 @@
 import base64
 
-from openai import OpenAI
+from openai import APIError, OpenAI
 
 from app.config import settings
 from app.schemas import PillFeatures
@@ -13,6 +13,11 @@ INSTRUCTIONS = (
     "안 보이거나 확실하지 않은 칸은 null로 둔다."
 )
 
+
+class LLMUnavailableError(Exception):
+    """비전 AI를 호출할 수 없을 때(시간 초과, 키 오류, 서버 장애 등) 에러를 던진다."""
+
+
 client = OpenAI(api_key=settings.openai_api_key, timeout=LLM_TIMEOUT_SECONDS)
 
 
@@ -23,11 +28,14 @@ def read_pill_photo(photo: bytes, content_type: str) -> PillFeatures:
         "image_url": f"data:{content_type};base64,{encoded}",
         "detail": IMAGE_DETAIL,
     }
-    response = client.responses.parse(
-        model=settings.openai_model,
-        instructions=INSTRUCTIONS,
-        input=[{"role": "user", "content": [image]}],
-        text_format=PillFeatures,
-        store=False,
-    )
+    try:
+        response = client.responses.parse(
+            model=settings.openai_model,
+            instructions=INSTRUCTIONS,
+            input=[{"role": "user", "content": [image]}],
+            text_format=PillFeatures,
+            store=False,
+        )
+    except APIError as error:
+        raise LLMUnavailableError from error
     return response.output_parsed
