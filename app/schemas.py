@@ -2,6 +2,8 @@ from typing import Literal
 
 from pydantic import BaseModel
 
+from app.models import Pill
+
 # 식약처 낱알 식별 데이터에 나오는 기본 색 16가지, 모양 11가지
 Color = Literal[
     "하양",
@@ -42,3 +44,9 @@ class PillFeatures(BaseModel):
     imprint_back: str | None
     color: Color | None
     shape: Shape | None
+
+
+# /identify 응답 => features는 화면 입력 칸을 미리 채울때, candidates는 후보 약 목록을 보여 줄 때
+class IdentifyResponse(BaseModel):
+    features: PillFeatures
+    candidates: list[Pill]
