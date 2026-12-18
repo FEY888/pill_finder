@@ -12,6 +12,7 @@ class Settings(BaseSettings):
     postgres_host: str = "localhost"
     postgres_port: int = 5471
     openai_api_key: str
+    openai_model: str = "gpt-5.4-mini"
     mfds_service_key: str
 
     @property
