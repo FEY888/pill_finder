@@ -178,6 +178,7 @@ def test_back_color(memory_engine):
 
     assert pills[0].item_seq == "2"
 
+
 # 각인이 같은 약이 여러 개일 때, 사진에서 읽은 모양과 맞는 약을 우선 순위로 올린다.
 # 모양도 색처럼 점수로만 활용하고 걸러내지 않는다(후보에서 빠질 수도 있기 떄문)
 def test_shape_first(memory_engine):
@@ -188,6 +189,7 @@ def test_shape_first(memory_engine):
 
         pills = search_pills(session=session, imprint="A15", shape="타원형")
     assert pills[0].item_seq == "2"
+
 
 # AI가 약 모양을 틀리게 읽어도 올바른 약이 후보에서 빠지면 안된다!
 # 점수로만 활용! 걸러내지 않기!
