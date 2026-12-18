@@ -4,7 +4,7 @@ from app.clients.llm import read_pill_photo
 from app.schemas import PillFeatures
 
 
-# OpenAI가 PillFeature 양식대로 답하는지?
+# OpenAI가 돌려준 답을 PillFeatures대로 빠뜨리지 않고 제대로 돌려주나?
 def test_returns_features():
     features = PillFeatures(
         imprint_front="A15", imprint_back=None, color="하양", shape="원형"
@@ -26,3 +26,12 @@ def test_send_original():
     sent = mock_client.responses.parse.call_args.kwargs
     image = sent["input"][0]["content"][0]
     assert image["detail"] == "original"
+
+
+# 사진에 환자 이름이 적혀 있는 경우가 많아서 OpenAI가 저장하지 않게 한다.
+def test_not_stored():
+    with patch("app.clients.llm.client") as mock_client:
+        read_pill_photo(photo=b"fake photo", content_type="image/jpeg")
+
+    sent = mock_client.responses.parse.call_args.kwargs
+    assert sent["store"] is False

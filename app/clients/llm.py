@@ -28,5 +28,6 @@ def read_pill_photo(photo: bytes, content_type: str) -> PillFeatures:
         instructions=INSTRUCTIONS,
         input=[{"role": "user", "content": [image]}],
         text_format=PillFeatures,
+        store=False,
     )
     return response.output_parsed
