@@ -54,3 +54,15 @@ def test_timeout_error():
     ):
         mock_client.responses.parse.side_effect = timeout
         read_pill_photo(photo=b"fake photo", content_type="image/jpeg")
+
+
+# AI 답변이 왔는데 빈 답이 왔거나 끊기면 output_parsed가 None이 된다.
+# None이 될 경우에 그냥 돌려주면 화면에서 이상해지므로, LLMUnavailableError로 바꿔서 던진다.
+def test_no_answer():
+    with (
+        patch("app.clients.llm.client") as mock_client,
+        pytest.raises(LLMUnavailableError),
+    ):
+        fake_response = mock_client.responses.parse.return_value
+        fake_response.output_parsed = None
+        read_pill_photo(photo=b"fake photo", content_type="image/jpeg")
