@@ -47,20 +47,31 @@ def score_pill(pill: Pill, typed: str, color: str | None, shape: str | None) -> 
 
 
 def search_pills(
-    session: Session, imprint: str, color: str | None = None, shape: str | None = None
+    session: Session,
+    imprint: str,
+    second_imprint: str | None = None,
+    color: str | None = None,
+    shape: str | None = None,
 ) -> list[Pill]:
-    typed = clean_text(imprint)
-    if not typed:
-        return []
 
-    key = func.upper(typed)
+    typed = clean_text(imprint)
+    second_typed = clean_text(second_imprint or "")
+
+    # 빈 각인으로 찾으면 각인이 "분할선"뿐인 약이 나오므로 글자가 있는 것만 모은다.
+    keys = []
+    for text in [typed, second_typed]:
+        if text:
+            keys.append(func.upper(text))
+
+    if not keys:
+        return []
 
     statement = (
         select(Pill)
         .where(
             or_(
-                clean_column(Pill.print_front) == key,
-                clean_column(Pill.print_back) == key,
+                clean_column(Pill.print_front).in_(keys),
+                clean_column(Pill.print_back).in_(keys),
             )
         )
         .order_by(Pill.id)

@@ -201,3 +201,15 @@ def test_wrong_shape(memory_engine):
         pills = search_pills(session=session, imprint="A15", shape="타원형")
 
     assert [pill.item_seq for pill in pills] == ["1"]
+
+
+# AI가 한쪽 각인을 잘못 읽어도 (A15 -> A1S) 반대쪽 면을 제대로 읽었으면 약을 찾아야 함.
+# 글씨가 작은 각인은 틀리게 읽을 확률이 높은데 그렇다고 약이 후보에서 빠지면 안됨.
+def test_second_imprint(memory_engine):
+    with Session(memory_engine) as session:
+        session.add(Pill(item_seq="1", print_front="A15", print_back="B2"))
+        session.commit()
+
+        pills = search_pills(session=session, imprint="A1S", second_imprint="B2")
+
+    assert [pill.item_seq for pill in pills] == ["1"]
