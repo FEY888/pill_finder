@@ -20,6 +20,9 @@ def clean_column(column):
 
 # 약사가 입력한 각인이랑 실제 약의 각인이랑 같은지 다른지 확인
 def has_exact_case(pill: Pill, typed: str) -> bool:
+    if not typed:
+        return False
+
     for imprint in [pill.print_front, pill.print_back]:
         if imprint and clean_text(imprint) == typed:
             return True
@@ -58,6 +61,8 @@ def score_pill(
     if has_both_imprints(pill=pill, typed=typed, second_typed=second_typed):
         score += 1
     if has_exact_case(pill=pill, typed=typed):
+        score += 1
+    if has_exact_case(pill=pill, typed=second_typed):
         score += 1
     if color and has_color(pill=pill, color=color):
         score += 1

@@ -2,7 +2,7 @@ import pytest
 from sqlmodel import Session, SQLModel, create_engine
 
 from app.models import Pill
-from app.services.pill_search import search_pills
+from app.services.pill_search import has_both_imprints, search_pills
 
 
 @pytest.fixture
@@ -223,5 +223,43 @@ def test_both_first(memory_engine):
         session.commit()
 
         pills = search_pills(session=session, imprint="A15", second_imprint="B2")
+
+    assert pills[0].item_seq == "2"
+
+
+# 약을 볼 때 어느 면이 앞인지 뒤인지 알 수 없어서 앞 뒤를 바꿔 읽어도 두 각인이 다 맞으면 True
+def test_swapped_side():
+    pill = Pill(item_seq="1", print_front="B2", print_back="A15")
+
+    assert has_both_imprints(pill=pill, typed="A15", second_typed="B2")
+
+
+# 각인이 한 면만 맞는 경우 둘 다 맞는 경우보다 점수가 작아야 해서 한 면만 맞는 경우 추가 점수를 주면 안된다.
+def test_one_match_only():
+    pill = Pill(item_seq="1", print_front="B2", print_back="C3")
+
+    assert not has_both_imprints(pill=pill, typed="A15", second_typed="B2")
+
+
+# 어느 면을 먼저 찍어도 대소문자까지 일치하는 약이 1등이어야 한다.
+def test_second_exact(memory_engine):
+    with Session(memory_engine) as session:
+        session.add(Pill(item_seq="1", print_front="A15", print_back="M"))
+        session.add(Pill(item_seq="2", print_front="a15", print_back="M"))
+        session.commit()
+
+        pills = search_pills(session=session, imprint="M", second_imprint="a15")
+
+    assert pills[0].item_seq == "2"
+
+
+# 한 면만 찍었을 때 각인이 없는 면(빈 글자)끼리 같다고 인식할 수 있는 문제(이상한 약이 1등이 될 수 있음)
+def test_blank_second(memory_engine):
+    with Session(memory_engine) as session:
+        session.add(Pill(item_seq="1", print_front="A15", print_back="분할선"))
+        session.add(Pill(item_seq="2", print_front="a15", print_back="M"))
+        session.commit()
+
+        pills = search_pills(session=session, imprint="a15")
 
     assert pills[0].item_seq == "2"
