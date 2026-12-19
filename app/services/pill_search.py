@@ -34,9 +34,29 @@ def has_color(pill: Pill, color: str) -> bool:
     return False
 
 
+# 앞면 뒷면 중 어느 곳을 먼저 찍었는지 모르므로 두 순서를 비교한다
+def has_both_imprints(pill: Pill, typed: str, second_typed: str) -> bool:
+    if not typed or not second_typed:
+        return False
+
+    first = typed.upper()
+    second = second_typed.upper()
+    front = clean_text(pill.print_front or "").upper()
+    back = clean_text(pill.print_back or "").upper()
+
+    is_same_order = front == first and back == second
+    is_swapped = front == second and back == first
+    return is_same_order or is_swapped
+
+
 # 색, 각인 대소문자 입력, 모양 등 맞는 것마다 1점씩 주고, 걸러내지 않고 점수로 판단해서 색이나 모양을 잘못 읽어도 실제 찾는 약이 후보에서 빠지지 않게 한다.
-def score_pill(pill: Pill, typed: str, color: str | None, shape: str | None) -> int:
+def score_pill(
+    pill: Pill, typed: str, second_typed: str, color: str | None, shape: str | None
+) -> int:
     score = 0
+
+    if has_both_imprints(pill=pill, typed=typed, second_typed=second_typed):
+        score += 1
     if has_exact_case(pill=pill, typed=typed):
         score += 1
     if color and has_color(pill=pill, color=color):
@@ -80,7 +100,9 @@ def search_pills(
     # 정렬한 뒤에 잘라야 정확한 약이 잘려나가는걸 방지할 수 있다.
     ranked = sorted(
         pills,
-        key=lambda pill: score_pill(pill=pill, typed=typed, color=color, shape=shape),
+        key=lambda pill: score_pill(
+            pill=pill, typed=typed, second_typed=second_typed, color=color, shape=shape
+        ),
         reverse=True,
     )
     return ranked[:MAX_CANDIDATES]

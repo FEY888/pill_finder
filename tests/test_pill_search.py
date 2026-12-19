@@ -213,3 +213,15 @@ def test_second_imprint(memory_engine):
         pills = search_pills(session=session, imprint="A1S", second_imprint="B2")
 
     assert [pill.item_seq for pill in pills] == ["1"]
+
+
+# 앞뒤 각인을 둘다 옳게 읽은 경우가 한 면의 각인만 맞은 경우보다 위로 와야 한다.
+def test_both_first(memory_engine):
+    with Session(memory_engine) as session:
+        session.add(Pill(item_seq="1", print_front="A15", print_back="C3"))
+        session.add(Pill(item_seq="2", print_front="A15", print_back="B2"))
+        session.commit()
+
+        pills = search_pills(session=session, imprint="A15", second_imprint="B2")
+
+    assert pills[0].item_seq == "2"
