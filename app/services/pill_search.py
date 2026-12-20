@@ -2,6 +2,7 @@ from sqlmodel import Session, func, or_, select
 
 from app.models import Pill
 
+LOGO_WORD = "마크"
 MAX_CANDIDATES = 5
 SPLIT_LINE_WORD = "분할선"
 
@@ -61,7 +62,23 @@ def has_both_imprints(pill: Pill, typed: str, second_typed: str) -> bool:
     return is_same_order or is_swapped
 
 
-# 색, 각인 대소문자 입력, 모양 등 맞는 것마다 1점씩 주고, 걸러내지 않고 점수로 판단해서 색이나 모양을 잘못 읽어도 실제 찾는 약이 후보에서 빠지지 않게 한다.
+def has_logo_side(pill: Pill, typed: str, second_typed: str) -> bool:
+    # 한 면만 찍었을 경우 반대 쪽이 로고인지 알 수 없다.
+    if not typed or not second_typed:
+        return False
+
+    keys = [typed.upper(), second_typed.upper()]
+    front = clean_text(pill.print_front or "").upper()
+    back = clean_text(pill.print_back or "").upper()
+
+    if front == LOGO_WORD:
+        return back in keys
+    if back == LOGO_WORD:
+        return front in keys
+    return False
+
+
+# 색, 각인 대소문자 입력, 모양, 로고 등 맞는 단서마다 점수를 더한다. 걸러내지 않아서 색이나 모양을 잘못 읽어도 정답 약이 후보에서 빠지지 않는다.
 def score_pill(
     pill: Pill,
     typed: str,
@@ -73,7 +90,10 @@ def score_pill(
 ) -> int:
     score = 0
 
+    # 앞 뒤 각인이 둘 다 맞는 경우가 로고(마크)인가 하는 추측보다 더 강한 증거라 2점
     if has_both_imprints(pill=pill, typed=typed, second_typed=second_typed):
+        score += 2
+    if has_logo_side(pill=pill, typed=typed, second_typed=second_typed):
         score += 1
     if has_exact_case(pill=pill, typed=typed):
         score += 1

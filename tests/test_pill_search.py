@@ -290,3 +290,15 @@ def test_blank_second(memory_engine):
         pills = search_pills(session=session, imprint="a15")
 
     assert pills[0].item_seq == "2"
+
+
+# 각인에 적힌 로고는 식약처 데이터에 "마크"로 적혀 있어서, 한 면이 맞고 다른 면이 "마크"인 약을 위로 올린다(실제 약 사진으로 테스트해봄)
+def test_logo_first(memory_engine):
+    with Session(memory_engine) as session:
+        session.add(Pill(item_seq="1", print_front="A15", print_back="C3"))
+        session.add(Pill(item_seq="2", print_front="A15", print_back="마크"))
+        session.commit()
+
+        pills = search_pills(session=session, imprint="A15", second_imprint="MR")
+
+    assert pills[0].item_seq == "2"
