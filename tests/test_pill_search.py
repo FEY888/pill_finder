@@ -137,6 +137,20 @@ def test_color_first(memory_engine):
     assert pills[0].item_seq == "2"
 
 
+# 같은 약도 사진마다 색을 다르게 읽을 수 있어서, 찍힌 색 중 하나만 맞아도 색 점수를 줘야 한다.
+def test_second_color(memory_engine):
+    with Session(memory_engine) as session:
+        session.add(Pill(item_seq="1", print_front="A15", color_class1="하양"))
+        session.add(Pill(item_seq="2", print_front="A15", color_class1="분홍"))
+        session.commit()
+
+        pills = search_pills(
+            session=session, imprint="A15", color="갈색", second_color="분홍"
+        )
+
+    assert pills[0].item_seq == "2"
+
+
 # 색이 틀려도 약이 사라지면 안됨(조명 때문에 ai가 색을 잘못 인식 할 수도 있기때문 예: 하양 -> 분홍)
 def test_wrong_color(memory_engine):
     with Session(memory_engine) as session:
@@ -188,6 +202,19 @@ def test_shape_first(memory_engine):
         session.commit()
 
         pills = search_pills(session=session, imprint="A15", shape="타원형")
+    assert pills[0].item_seq == "2"
+
+
+# 같은 약도 사진마다 모양을 다르게 읽을 수 있어서 사진 중 모양이 맞으면 점수를 준다.
+def test_second_shape(memory_engine):
+    with Session(memory_engine) as session:
+        session.add(Pill(item_seq="1", print_front="A15", drug_shape="원형"))
+        session.add(Pill(item_seq="2", print_front="A15", drug_shape="팔각형"))
+
+        pills = search_pills(
+            session=session, imprint="A15", shape="오각형", second_shape="팔각형"
+        )
+
     assert pills[0].item_seq == "2"
 
 

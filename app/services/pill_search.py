@@ -31,10 +31,19 @@ def has_exact_case(pill: Pill, typed: str) -> bool:
 
 # 캡슐은 "노랑, 투명" 처럼 한 칸에 두 색이 들어있어서 쉼표로 + 공백으로 split한다.
 def has_color(pill: Pill, color: str) -> bool:
+    if not color:
+        return False
+
     for colors in [pill.color_class1, pill.color_class2]:
         if colors and color in colors.split(", "):
             return True
     return False
+
+
+def has_shape(pill: Pill, shape: str | None) -> bool:
+    if not shape:
+        return False
+    return pill.drug_shape == shape
 
 
 # 앞면 뒷면 중 어느 곳을 먼저 찍었는지 모르므로 두 순서를 비교한다
@@ -54,7 +63,13 @@ def has_both_imprints(pill: Pill, typed: str, second_typed: str) -> bool:
 
 # 색, 각인 대소문자 입력, 모양 등 맞는 것마다 1점씩 주고, 걸러내지 않고 점수로 판단해서 색이나 모양을 잘못 읽어도 실제 찾는 약이 후보에서 빠지지 않게 한다.
 def score_pill(
-    pill: Pill, typed: str, second_typed: str, color: str | None, shape: str | None
+    pill: Pill,
+    typed: str,
+    second_typed: str,
+    color: str | None,
+    second_color: str | None,
+    shape: str | None,
+    second_shpae: str | None,
 ) -> int:
     score = 0
 
@@ -64,9 +79,9 @@ def score_pill(
         score += 1
     if has_exact_case(pill=pill, typed=second_typed):
         score += 1
-    if color and has_color(pill=pill, color=color):
+    if has_color(pill=pill, color=color) or has_color(pill=pill, color=second_color):
         score += 1
-    if shape and pill.drug_shape == shape:
+    if has_shape(pill=pill, shape=shape) or has_shape(pill=pill, shape=second_shpae):
         score += 1
     return score
 
@@ -76,7 +91,9 @@ def search_pills(
     imprint: str,
     second_imprint: str | None = None,
     color: str | None = None,
+    second_color: str | None = None,
     shape: str | None = None,
+    second_shape: str | None = None,
 ) -> list[Pill]:
 
     typed = clean_text(imprint)
@@ -106,7 +123,13 @@ def search_pills(
     ranked = sorted(
         pills,
         key=lambda pill: score_pill(
-            pill=pill, typed=typed, second_typed=second_typed, color=color, shape=shape
+            pill=pill,
+            typed=typed,
+            second_typed=second_typed,
+            color=color,
+            second_color=second_color,
+            shape=shape,
+            second_shpae=second_shape,
         ),
         reverse=True,
     )
