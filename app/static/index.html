@@ -1,349 +1,884 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ko">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#ffffff">
-  <meta name="apple-mobile-web-app-title" content="지참약 찾기">
-  <meta name="mobile-web-app-capable" content="yes">
-  <title>지참약 찾기</title>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
-  <style>
-    :root {
-      --ink: #1b2130;
-      --sub: #5d6679;
-      --page: #f1f3f7;
-      --fill: #e9edf6;
-      --blue: #2b51bd;
-      --blue-press: #21409a;
-      --blue-soft: #e6ecfb;
-      --red: #b3341d;
-      --red-soft: #fdeeea;
-      --tray: #a5c0ec; /* 식약처 약 사진의 배경색 */
-    }
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#ffffff" />
+    <meta name="color-scheme" content="only light" />
+    <meta name="apple-mobile-web-app-title" content="지참약 찾기" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <title>지참약 찾기</title>
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css"
+    />
+    <style>
+      :root {
+        color-scheme: only light; /* 폰의 다크 모드가 약 사진의 색을 바꾸지 않게 한다 */
+        --ink: #1b2130;
+        --sub: #5d6679;
+        --page: #f1f3f7;
+        --fill: #e9edf6;
+        --blue: #2b51bd;
+        --blue-press: #21409a;
+        --blue-soft: #e6ecfb;
+        --red: #b3341d;
+        --red-soft: #fdeeea;
+        --tray: #a5c0ec; /* 식약처 약 사진의 배경색 */
+      }
 
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    body {
-      margin: 0;
-      background: #fff;
-      color: var(--ink);
-      font-family: Pretendard, "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif;
-      line-height: 1.45;
-      letter-spacing: -0.015em;
-      word-break: keep-all;
-    }
-    body.has-result { background: var(--page); }
-    h1, h2, h3, p { margin: 0; }
-    button { font: inherit; letter-spacing: inherit; color: inherit; border: 0; cursor: pointer; }
-    button:focus-visible, .slot:focus-within .disc { outline: 3px solid var(--blue); outline-offset: 3px; }
-    [hidden] { display: none !important; }
+      * {
+        box-sizing: border-box;
+        -webkit-tap-highlight-color: transparent;
+      }
+      body {
+        margin: 0;
+        background: #fff;
+        color: var(--ink);
+        font-family:
+          Pretendard, "Apple SD Gothic Neo", "Noto Sans KR", system-ui,
+          sans-serif;
+        line-height: 1.45;
+        letter-spacing: -0.015em;
+        word-break: keep-all;
+      }
+      body.has-result {
+        background: var(--page);
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      button {
+        font: inherit;
+        letter-spacing: inherit;
+        color: inherit;
+        border: 0;
+        cursor: pointer;
+      }
+      button:focus-visible,
+      .slot:focus-within .disc {
+        outline: 3px solid var(--blue);
+        outline-offset: 3px;
+      }
+      [hidden] {
+        display: none !important;
+      }
 
-    main { max-width: 520px; margin: 0 auto; }
+      main {
+        max-width: 520px;
+        margin: 0 auto;
+      }
 
-    /* 찍는 화면 */
-    .shoot { padding: 56px 24px 150px; }
-    h1 { font-size: 1.875rem; line-height: 1.32; font-weight: 700; letter-spacing: -0.035em; }
-    .guide { margin-top: 12px; color: var(--sub); font-size: 1.0625rem; }
-    .slots { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 52px; }
-    .slot { position: relative; text-align: center; cursor: pointer; }
-    .slot input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
-    .disc { position: relative; display: grid; place-items: center; aspect-ratio: 1; border-radius: 50%; background: var(--blue-soft); overflow: hidden; }
-    .slot.optional .disc { background: var(--page); }
-    .disc svg { width: 34px; height: 34px; stroke: var(--blue); }
-    .slot.optional .disc svg { stroke: #7b859b; }
-    .disc img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scale(2); }
-    .slot strong { display: block; margin-top: 16px; font-size: 1.125rem; }
-    .slot span { color: var(--sub); font-size: 0.9375rem; }
-    .remove { display: block; margin: 12px 0 0 auto; min-height: 44px; padding: 0 12px; background: none; color: var(--sub); font-size: 0.9375rem; }
+      /* 찍는 화면 */
+      .shoot {
+        padding: 56px 24px 150px;
+      }
+      h1 {
+        font-size: 1.875rem;
+        line-height: 1.32;
+        font-weight: 700;
+        letter-spacing: -0.035em;
+      }
+      .guide {
+        margin-top: 12px;
+        color: var(--sub);
+        font-size: 1.0625rem;
+      }
+      .slots {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+        margin-top: 52px;
+      }
+      .slot {
+        position: relative;
+        text-align: center;
+        cursor: pointer;
+      }
+      .slot input {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        opacity: 0;
+        cursor: pointer;
+      }
+      .disc {
+        position: relative;
+        display: grid;
+        place-items: center;
+        aspect-ratio: 1;
+        border-radius: 50%;
+        background: var(--blue-soft);
+        overflow: hidden;
+      }
+      .slot.optional .disc {
+        background: var(--page);
+      }
+      .disc svg {
+        width: 34px;
+        height: 34px;
+        stroke: var(--blue);
+      }
+      .slot.optional .disc svg {
+        stroke: #7b859b;
+      }
+      .disc img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      .slot strong {
+        display: block;
+        margin-top: 16px;
+        font-size: 1.125rem;
+      }
+      .slot span {
+        color: var(--sub);
+        font-size: 0.9375rem;
+      }
+      .remove {
+        display: block;
+        margin: 12px 0 0 auto;
+        min-height: 44px;
+        padding: 0 12px;
+        background: none;
+        color: var(--sub);
+        font-size: 0.9375rem;
+      }
 
-    .bottom { position: fixed; left: 0; right: 0; bottom: 0; padding: 16px 20px calc(20px + env(safe-area-inset-bottom)); background: linear-gradient(transparent, #fff 24%); }
-    .find { display: block; width: 100%; max-width: 480px; min-height: 58px; margin: 0 auto; border-radius: 16px; background: var(--blue); color: #fff; font-size: 1.125rem; font-weight: 600; }
-    .find:active { background: var(--blue-press); }
-    .find:disabled { background: #cbd3e3; color: #4c566c; cursor: default; }
+      .bottom {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        padding: 16px 20px calc(20px + env(safe-area-inset-bottom));
+        background: linear-gradient(transparent, #fff 24%);
+      }
+      .find {
+        display: block;
+        width: 100%;
+        max-width: 480px;
+        min-height: 58px;
+        margin: 0 auto;
+        border-radius: 16px;
+        background: var(--blue);
+        color: #fff;
+        font-size: 1.125rem;
+        font-weight: 600;
+      }
+      .find:active {
+        background: var(--blue-press);
+      }
+      .find:disabled {
+        background: #cbd3e3;
+        color: #4c566c;
+        cursor: default;
+      }
 
-    .message { margin-top: 28px; padding: 18px 20px; border-radius: 16px; background: var(--red-soft); color: var(--red); font-weight: 500; }
+      .message {
+        margin-top: 28px;
+        padding: 18px 20px;
+        border-radius: 16px;
+        background: var(--red-soft);
+        color: var(--red);
+        font-weight: 500;
+      }
 
-    /* 사진을 읽는 동안: 빛이 약 위를 훑고 지나간다 */
-    .busy .disc:has(img:not([hidden]))::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 35%, rgb(255 255 255 / 0.65) 50%, transparent 65%); animation: sweep 1.5s ease-in-out infinite; }
-    @keyframes sweep { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
-    @media (prefers-reduced-motion: reduce) { .busy .disc::after { animation: none !important; } }
+      /* 사진을 읽는 동안: 빛이 약 위를 훑고 지나간다 */
+      .busy .disc:has(img:not([hidden]))::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+          100deg,
+          transparent 35%,
+          rgb(255 255 255 / 0.65) 50%,
+          transparent 65%
+        );
+        animation: sweep 1.5s ease-in-out infinite;
+      }
+      @keyframes sweep {
+        from {
+          transform: translateX(-100%);
+        }
+        to {
+          transform: translateX(100%);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .busy .disc::after {
+          animation: none !important;
+        }
+      }
 
-    /* 결과 화면: 후보를 내려도 내가 찍은 약과 바로 비교할 수 있게 위에 붙여 둔다 */
-    .mine { position: sticky; top: 0; z-index: 1; padding: 14px 20px 12px; border-radius: 0 0 24px 24px; background: #fff; box-shadow: 0 6px 20px rgb(27 33 48 / 0.08); }
-    .mine-photos { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; }
-    .zoom { display: block; width: 100%; height: clamp(112px, 19vh, 160px); padding: 0; border-radius: 16px; overflow: hidden; background: var(--ink); cursor: zoom-out; }
-    .zoom img { display: block; width: 100%; height: 100%; object-fit: cover; transform: scale(3); }
-    .zoom.whole { cursor: zoom-in; }
-    .zoom.whole img { object-fit: contain; transform: none; }
-    .read-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 6px; }
-    .read { color: var(--sub); font-size: 0.9375rem; }
-    .read b { color: var(--ink); font-weight: 600; }
-    .again { flex: none; min-height: 44px; padding: 0 4px; background: none; color: var(--blue); font-weight: 600; }
+      /* 결과 화면: 후보를 내려도 내가 찍은 약과 바로 비교할 수 있게 위에 붙여 둔다 */
+      .mine {
+        position: sticky;
+        top: 0;
+        z-index: 1;
+        padding: 14px 20px 12px;
+        border-radius: 0 0 24px 24px;
+        background: #fff;
+        box-shadow: 0 6px 20px rgb(27 33 48 / 0.08);
+      }
+      .mine-photos {
+        display: grid;
+        grid-auto-flow: column;
+        grid-auto-columns: 1fr;
+        gap: 8px;
+      }
+      .mine-photos img {
+        display: block;
+        width: 100%;
+        height: clamp(112px, 19vh, 160px);
+        border-radius: 16px;
+        object-fit: cover;
+      }
+      .read-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-top: 6px;
+      }
+      .read {
+        color: var(--sub);
+        font-size: 0.9375rem;
+      }
+      .read b {
+        color: var(--ink);
+        font-weight: 600;
+      }
+      .again {
+        flex: none;
+        min-height: 44px;
+        padding: 0 4px;
+        background: none;
+        color: var(--blue);
+        font-weight: 600;
+      }
 
-    .found { padding: 32px 20px 40px; }
-    h2 { font-size: 1.5rem; line-height: 1.35; font-weight: 700; letter-spacing: -0.03em; }
-    h2:focus { outline: none; } /* 화면 읽기 프로그램이 결과부터 읽게 하는 초점이라 테두리는 숨긴다 */
-    .found > p { margin-top: 6px; color: var(--sub); }
-    .candidates { display: grid; gap: 14px; margin: 24px 0 0; padding: 0; list-style: none; }
-    .candidates li { padding: 12px 12px 20px; border-radius: 24px; background: #fff; }
-    .candidates img, .no-image { display: block; width: 100%; aspect-ratio: 780 / 426; border-radius: 16px; object-fit: contain; background: var(--tray); }
-    .no-image { display: grid; place-items: center; }
-    .info { padding: 16px 10px 0; overflow-wrap: anywhere; }
-    .info h3 { font-size: 1.25rem; line-height: 1.35; font-weight: 700; letter-spacing: -0.025em; }
-    .maker { margin-top: 2px; color: var(--sub); font-size: 0.9375rem; }
-    .traits { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0 0; padding: 0; }
-    .traits span { padding: 6px 11px; border-radius: 10px; background: var(--page); font-size: 0.9375rem; font-weight: 500; }
-    .traits .imprint { background: var(--blue-soft); color: var(--blue-press); font-weight: 600; }
-    .more { width: 100%; min-height: 56px; margin-top: 14px; border-radius: 16px; background: var(--fill); font-weight: 600; }
-    .source { padding: 0 24px 40px; color: var(--sub); font-size: 0.875rem; }
-  </style>
-</head>
-<body>
-  <main>
-    <form class="shoot" id="form">
-      <h1>어떤 약인지<br>찾아볼게요</h1>
-      <p class="guide">약 하나를 가까이 찍어 주세요.<br>이름이 적힌 봉투는 나오지 않게 해 주세요.</p>
+      /* 자르는 화면 */
+      .crop {
+        width: 100%;
+        max-width: none;
+        height: 100%;
+        max-height: none;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        background: #fff;
+        color: var(--ink);
+      }
+      .crop-body {
+        display: flex;
+        flex-direction: column;
+        max-width: 520px;
+        min-height: 100%;
+        margin: 0 auto;
+        padding: 28px 20px calc(20px + env(safe-area-inset-bottom));
+      }
+      .crop-body > p {
+        margin-top: 6px;
+        color: var(--sub);
+      }
+      .stage {
+        position: relative;
+        width: min(100%, 56vh);
+        aspect-ratio: 1;
+        margin: 24px auto 0;
+        border-radius: 24px;
+        overflow: hidden;
+        background: var(--ink);
+        cursor: grab;
+        touch-action: none;
+      }
+      .stage:focus-visible {
+        outline: 3px solid var(--blue);
+        outline-offset: 3px;
+      }
+      .stage img {
+        position: absolute;
+        left: 0;
+        top: 0;
+        max-width: none;
+        transform-origin: 0 0;
+        pointer-events: none;
+        user-select: none;
+      }
+      /* 약이 네모의 70%쯤 될 때 모양을 잘 읽어서 그 크기로 안내한다. 보낼 사진에는 안 들어간다. */
+      .stage::after {
+        content: "";
+        position: absolute;
+        inset: 14%;
+        border: 2px dashed #fff;
+        border-radius: 50%;
+        filter: drop-shadow(0 0 2px rgb(0 0 0 / 0.8));
+        pointer-events: none;
+      }
+      .size {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        margin-top: 20px;
+        font-weight: 600;
+      }
+      .size input {
+        flex: 1;
+        min-width: 0;
+        height: 44px;
+        accent-color: var(--blue);
+      }
+      .crop-buttons {
+        display: grid;
+        grid-template-columns: 1fr 2fr;
+        gap: 10px;
+        margin-top: auto;
+        padding-top: 20px;
+      }
+      .crop-buttons button {
+        min-height: 58px;
+        border-radius: 16px;
+        background: var(--fill);
+        font-size: 1.0625rem;
+        font-weight: 600;
+      }
+      .crop-buttons .done {
+        background: var(--blue);
+        color: #fff;
+      }
 
-      <div class="slots">
-        <label class="slot">
-          <div class="disc">
-            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.5-2.5h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.2"/></svg>
-            <img alt="" hidden>
+      .found {
+        padding: 32px 20px 40px;
+      }
+      h2 {
+        font-size: 1.5rem;
+        line-height: 1.35;
+        font-weight: 700;
+        letter-spacing: -0.03em;
+      }
+      h2:focus {
+        outline: none;
+      } /* 화면 읽기 프로그램이 결과부터 읽게 하는 초점이라 테두리는 숨긴다 */
+      .found > p {
+        margin-top: 6px;
+        color: var(--sub);
+      }
+      .candidates {
+        display: grid;
+        gap: 14px;
+        margin: 24px 0 0;
+        padding: 0;
+        list-style: none;
+      }
+      .candidates li {
+        padding: 12px 12px 20px;
+        border-radius: 24px;
+        background: #fff;
+      }
+      .candidates img,
+      .no-image {
+        display: block;
+        width: 100%;
+        aspect-ratio: 780 / 426;
+        border-radius: 16px;
+        object-fit: contain;
+        background: var(--tray);
+      }
+      .no-image {
+        display: grid;
+        place-items: center;
+      }
+      .info {
+        padding: 16px 10px 0;
+        overflow-wrap: anywhere;
+      }
+      .info h3 {
+        font-size: 1.25rem;
+        line-height: 1.35;
+        font-weight: 700;
+        letter-spacing: -0.025em;
+      }
+      .maker {
+        margin-top: 2px;
+        color: var(--sub);
+        font-size: 0.9375rem;
+      }
+      .traits {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin: 14px 0 0;
+        padding: 0;
+      }
+      .traits span {
+        padding: 6px 11px;
+        border-radius: 10px;
+        background: var(--page);
+        font-size: 0.9375rem;
+        font-weight: 500;
+      }
+      .traits .imprint {
+        background: var(--blue-soft);
+        color: var(--blue-press);
+        font-weight: 600;
+      }
+      .more {
+        width: 100%;
+        min-height: 56px;
+        margin-top: 14px;
+        border-radius: 16px;
+        background: var(--fill);
+        font-weight: 600;
+      }
+      .source {
+        padding: 0 24px 40px;
+        color: var(--sub);
+        font-size: 0.875rem;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <form class="shoot" id="form">
+        <h1>어떤 약인지<br />찾아볼게요</h1>
+        <p class="guide">
+          약 하나를 가까이 찍어 주세요.<br />환자 이름이 적힌 약 봉투는 나오지
+          않게 잘라주세요.
+        </p>
+
+        <div class="slots">
+          <label class="slot">
+            <div class="disc">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M4 8h3l1.5-2.5h7L17 8h3v11H4z" />
+                <circle cx="12" cy="13" r="3.2" />
+              </svg>
+              <img alt="" hidden />
+            </div>
+            <strong>한쪽 면</strong>
+            <span>글자가 보이게</span>
+            <input
+              type="file"
+              name="photo"
+              accept="image/*"
+              aria-label="한쪽 면 사진"
+            />
+          </label>
+          <label class="slot optional">
+            <div class="disc">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                aria-hidden="true"
+              >
+                <path d="M12 5v14M5 12h14" />
+              </svg>
+              <img alt="" hidden />
+            </div>
+            <strong>반대쪽 면</strong>
+            <span>있으면 더 정확해요</span>
+            <input
+              type="file"
+              name="second_photo"
+              accept="image/*"
+              aria-label="반대쪽 면 사진 (선택)"
+            />
+          </label>
+        </div>
+        <button class="remove" id="remove" type="button" hidden>
+          반대쪽 사진 빼기
+        </button>
+        <p class="message" id="message" role="alert" hidden></p>
+        <div class="bottom">
+          <button class="find" id="find" disabled>약 찾기</button>
+        </div>
+      </form>
+
+      <section id="result" hidden>
+        <div class="mine">
+          <div class="mine-photos" id="mine"></div>
+          <div class="read-row">
+            <p class="read" id="read"></p>
+            <button class="again" id="again" type="button">새로 찾기</button>
           </div>
-          <strong>한쪽 면</strong>
-          <span>글자가 보이게</span>
-          <input type="file" name="photo" accept="image/jpeg,image/png,image/webp" aria-label="한쪽 면 사진">
-        </label>
-        <label class="slot optional">
-          <div class="disc">
-            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-            <img alt="" hidden>
-          </div>
-          <strong>반대쪽 면</strong>
-          <span>있으면 더 정확해요</span>
-          <input type="file" name="second_photo" accept="image/jpeg,image/png,image/webp" aria-label="반대쪽 면 사진 (선택)">
-        </label>
-      </div>
-      <button class="remove" id="remove" type="button" hidden>반대쪽 사진 빼기</button>
-      <p class="message" id="message" role="alert" hidden></p>
-      <div class="bottom"><button class="find" id="find" disabled>약 찾기</button></div>
-    </form>
+        </div>
+        <div class="found">
+          <h2 id="title" tabindex="-1"></h2>
+          <p id="advice"></p>
+          <ol class="candidates" id="candidates"></ol>
+          <button class="more" id="more" type="button" hidden></button>
+        </div>
+        <p class="source">
+          약 정보와 사진은 식품의약품안전처 낱알식별 정보예요.
+        </p>
+      </section>
+    </main>
 
-    <section id="result" hidden>
-      <div class="mine">
-        <div class="mine-photos" id="mine"></div>
-        <div class="read-row">
-          <p class="read" id="read"></p>
-          <button class="again" id="again" type="button">새로 찾기</button>
+    <dialog class="crop" id="crop" aria-labelledby="crop-title">
+      <div class="crop-body">
+        <h2 id="crop-title" tabindex="-1" autofocus>점선에 약을 맞춰 주세요</h2>
+        <p>네모 안만 보내요. 환자 이름은 빼 주세요.</p>
+        <div
+          class="stage"
+          id="stage"
+          tabindex="0"
+          role="group"
+          aria-label="사진 위치. 화살표 키로 옮길 수 있어요"
+        >
+          <img id="crop-image" alt="" />
+        </div>
+        <label class="size">
+          크기
+          <input type="range" id="zoom" min="1" max="10" step="any" />
+        </label>
+        <div class="crop-buttons">
+          <button type="button" id="crop-cancel">취소</button>
+          <button type="button" class="done" id="crop-done">이대로 쓰기</button>
         </div>
       </div>
-      <div class="found">
-        <h2 id="title" tabindex="-1"></h2>
-        <p id="advice"></p>
-        <ol class="candidates" id="candidates"></ol>
-        <button class="more" id="more" type="button" hidden></button>
-      </div>
-      <p class="source">약 정보와 사진은 식품의약품안전처 낱알식별 정보예요.</p>
-    </section>
-  </main>
+    </dialog>
 
-  <script>
-    const FIRST_COUNT = 5;
-    const PHOTO_TYPES = ["image/jpeg", "image/png", "image/webp"];
+    <script>
+      const FIRST_COUNT = 5;
+      const MAX_PHOTO_SIDE = 1600;
+      const FIRST_ZOOM = 3;
 
-    const form = document.querySelector("#form");
-    const [firstInput, secondInput] = form.querySelectorAll("input");
-    const findButton = document.querySelector("#find");
-    const removeButton = document.querySelector("#remove");
-    const moreButton = document.querySelector("#more");
-    const message = document.querySelector("#message");
-    const result = document.querySelector("#result");
-    const title = document.querySelector("#title");
-    const advice = document.querySelector("#advice");
-    const list = document.querySelector("#candidates");
+      const form = document.querySelector("#form");
+      const [firstInput, secondInput] = form.querySelectorAll("input");
+      const findButton = document.querySelector("#find");
+      const removeButton = document.querySelector("#remove");
+      const moreButton = document.querySelector("#more");
+      const message = document.querySelector("#message");
+      const result = document.querySelector("#result");
+      const title = document.querySelector("#title");
+      const advice = document.querySelector("#advice");
+      const list = document.querySelector("#candidates");
+      const cropDialog = document.querySelector("#crop");
+      const stage = document.querySelector("#stage");
+      const cropImage = document.querySelector("#crop-image");
+      const zoomInput = document.querySelector("#zoom");
 
-    function showError(text) {
-      message.textContent = text;
-      message.hidden = !text;
-    }
+      const photos = new Map(); // 입력칸 → 잘라 낸 사진. 원본은 보내지 않는다.
+      const fingers = new Map(); // 화면에 닿은 손가락(마우스)의 위치
+      const crop = { input: null, centerX: 0, centerY: 0 }; // 네모 한가운데에 오는 사진 속 위치
 
-    function showPhoto(input) {
-      const file = input.files[0];
-      const image = input.closest(".slot").querySelector("img");
-      if (image.src) URL.revokeObjectURL(image.src);
-      image.removeAttribute("src");
-      if (file) image.src = URL.createObjectURL(file);
-      image.hidden = !file;
-      findButton.disabled = !firstInput.files[0];
-      removeButton.hidden = !secondInput.files[0];
-    }
-
-    function changePhoto(input) {
-      const file = input.files[0];
-      showError("");
-      if (file && !PHOTO_TYPES.includes(file.type)) {
-        input.value = "";
-        showError("JPG, PNG, WEBP 사진만 쓸 수 있어요. 아이폰은 설정 > 카메라 > 포맷에서 '높은 호환성'을 골라 주세요.");
+      function showError(text) {
+        message.textContent = text;
+        message.hidden = !text;
       }
-      showPhoto(input);
-    }
 
-    // 누르면 사진 전체를 보여 주고, 전체에서 약을 누르면 그 자리를 확대한다.
-    function makeZoom(input, name) {
-      const button = document.createElement("button");
-      const image = document.createElement("img");
-      button.type = "button";
-      button.className = "zoom";
-      button.setAttribute("aria-label", `${name} 크게 또는 전체 보기`);
-      image.src = input.closest(".slot").querySelector("img").src;
-      image.alt = name;
-      button.append(image);
-      button.addEventListener("click", (event) => {
-        if (button.classList.toggle("whole")) {
-          image.style.transform = "";
+      function showPhoto(input) {
+        const photo = photos.get(input);
+        const image = input.closest(".slot").querySelector("img");
+        if (image.src) URL.revokeObjectURL(image.src);
+        image.removeAttribute("src");
+        if (photo) image.src = URL.createObjectURL(photo);
+        image.hidden = !photo;
+        findButton.disabled = !photos.has(firstInput);
+        removeButton.hidden = !photos.has(secondInput);
+      }
+
+      function removePhoto(input) {
+        photos.delete(input);
+        showPhoto(input);
+      }
+
+      // 사진 1픽셀이 화면에서 몇 픽셀로 보이는지
+      function getScale() {
+        const shortSide = Math.min(cropImage.naturalWidth, cropImage.naturalHeight);
+        return (stage.clientWidth / shortSide) * Number(zoomInput.value);
+      }
+
+      function drawCrop() {
+        const scale = getScale();
+        const half = stage.clientWidth / scale / 2;
+        // 네모 안에 사진 바깥의 빈 곳이 들어오지 않게 막는다.
+        crop.centerX = Math.min(cropImage.naturalWidth - half, Math.max(half, crop.centerX));
+        crop.centerY = Math.min(cropImage.naturalHeight - half, Math.max(half, crop.centerY));
+        const left = stage.clientWidth / 2 - crop.centerX * scale;
+        const top = stage.clientWidth / 2 - crop.centerY * scale;
+        cropImage.style.transform = `translate(${left}px, ${top}px) scale(${scale})`;
+      }
+
+      function moveCrop(x, y) {
+        const scale = getScale();
+        crop.centerX -= x / scale;
+        crop.centerY -= y / scale;
+        drawCrop();
+      }
+
+      // 두 손가락의 가운데 위치와 벌어진 거리. 한 손가락이면 거리는 0이다.
+      function getPinch() {
+        const [a, b = a] = fingers.values();
+        return {
+          x: (a.x + b.x) / 2,
+          y: (a.y + b.y) / 2,
+          gap: Math.hypot(a.x - b.x, a.y - b.y),
+        };
+      }
+
+      async function openCrop(input) {
+        const file = input.files[0];
+        // 같은 사진을 다시 골라도 change 이벤트가 오게 비워 둔다.
+        input.value = "";
+        if (!file) return;
+        showError("");
+        if (cropImage.src) URL.revokeObjectURL(cropImage.src);
+        cropImage.src = URL.createObjectURL(file);
+        try {
+          await cropImage.decode();
+        } catch (error) {
+          showError("이 사진은 열 수 없어요. JPG나 PNG 사진으로 다시 골라 주세요.");
           return;
         }
-        const box = button.getBoundingClientRect();
-        const shown = Math.min(box.width / image.naturalWidth, box.height / image.naturalHeight);
-        const filled = Math.max(box.width / image.naturalWidth, box.height / image.naturalHeight);
-        // 키보드로 누르면 누른 위치가 없으므로 가운데를 확대한다.
-        const x = event.detail ? (event.clientX - box.left - box.width / 2) / shown : 0;
-        const y = event.detail ? (event.clientY - box.top - box.height / 2) / shown : 0;
-        // object-fit: cover로 잘린 바깥쪽도 보이게 사진 자체의 위치를 옮긴다.
-        const moveX = (box.width - image.naturalWidth * filled) / 2;
-        const moveY = (box.height - image.naturalHeight * filled) / 2;
-        const limitX = Math.max(-moveX, 0);
-        const limitY = Math.max(-moveY, 0);
-        const panX = Math.min(limitX, Math.max(-limitX, x * filled));
-        const panY = Math.min(limitY, Math.max(-limitY, y * filled));
-        image.style.objectPosition = `${moveX - panX}px ${moveY - panY}px`;
-        image.style.transform = `scale(3) translate(${panX - x * filled}px, ${panY - y * filled}px)`;
-      });
-      return button;
-    }
+        crop.input = input;
+        crop.centerX = cropImage.naturalWidth / 2;
+        crop.centerY = cropImage.naturalHeight / 2;
+        zoomInput.value = FIRST_ZOOM;
+        fingers.clear();
+        cropDialog.showModal();
+        drawCrop();
+      }
 
-    function showMine(features) {
-      const photos = [makeZoom(firstInput, "내가 찍은 한쪽 면")];
-      if (secondInput.files[0]) photos.push(makeZoom(secondInput, "내가 찍은 반대쪽 면"));
-      document.querySelector("#mine").replaceChildren(...photos);
+      // 폰 사진은 누운 채로 저장되고 "돌려서 보여 주라"는 정보만 붙어 있을 수 있다.
+      // 화면에 보이는 그대로 다시 그려서 보내야 AI도 바로 선 글자를 읽는다.
+      async function saveCrop() {
+        const side = stage.clientWidth / getScale();
+        const left = crop.centerX - side / 2;
+        const top = crop.centerY - side / 2;
+        const size = Math.round(Math.min(side, MAX_PHOTO_SIDE));
+        const canvas = document.createElement("canvas");
+        canvas.width = size;
+        canvas.height = size;
+        canvas
+          .getContext("2d")
+          .drawImage(cropImage, left, top, side, side, 0, 0, size, size);
+        const photo = await new Promise((resolve) =>
+          canvas.toBlob(resolve, "image/jpeg", 0.92),
+        );
+        cropDialog.close();
+        if (!photo) {
+          showError("사진을 자르지 못했어요. 다시 골라 주세요.");
+          return;
+        }
+        photos.set(crop.input, photo);
+        showPhoto(crop.input);
+      }
 
-      const imprint = [features.imprint_front, features.imprint_back].filter(Boolean).join(", ");
-      const values = document.createElement("b");
-      values.textContent = [imprint || "각인 못 읽음", features.color || "색 모름", features.shape || "모양 모름"].join(", ");
-      document.querySelector("#read").replaceChildren("첫 사진에서 읽은 값 ", values);
-    }
-
-    function addText(parent, tag, text, className = "") {
-      const element = document.createElement(tag);
-      element.textContent = text;
-      element.className = className;
-      parent.append(element);
-    }
-
-    function makeCard(pill) {
-      const card = document.createElement("li");
-      if (pill.item_image) {
+      function addMyPhoto(input, name) {
+        if (!photos.has(input)) return;
         const image = document.createElement("img");
-        image.src = pill.item_image;
-        image.alt = `${pill.item_name} 식약처 사진`;
-        image.loading = "lazy";
-        card.append(image);
-      } else {
-        addText(card, "div", "식약처 사진 없음", "no-image");
+        image.src = input.closest(".slot").querySelector("img").src;
+        image.alt = name;
+        document.querySelector("#mine").append(image);
       }
 
-      const info = document.createElement("div");
-      info.className = "info";
-      // "오뉴페시아정1밀리그램(피나스테리드)"에서 괄호 앞은 크게, 성분은 아래에 작게 보여 준다.
-      const fullName = pill.item_name || "이름 없음";
-      const cut = fullName.indexOf("(");
-      const name = cut > 0 ? fullName.slice(0, cut) : fullName;
-      const rest = cut > 0 ? fullName.slice(cut) : "";
-      addText(info, "h3", name);
-      addText(info, "p", [rest, pill.entp_name].filter(Boolean).join(" "), "maker");
+      function showMine(features) {
+        document.querySelector("#mine").replaceChildren();
+        addMyPhoto(firstInput, "내가 찍은 한쪽 면");
+        addMyPhoto(secondInput, "내가 찍은 반대쪽 면");
 
-      const traits = document.createElement("div");
-      traits.className = "traits";
-      const imprint = [pill.print_front, pill.print_back].filter(Boolean).join(" / ");
-      addText(traits, "span", imprint ? `각인 ${imprint}` : "각인 없음", "imprint");
-      const color = [pill.color_class1, pill.color_class2].filter(Boolean).join(" / ");
-      if (color) addText(traits, "span", color);
-      if (pill.drug_shape) addText(traits, "span", pill.drug_shape);
-      info.append(traits);
-      card.append(info);
-      return card;
-    }
-
-    function showResult(data) {
-      const pills = data.candidates;
-      showMine(data.features);
-      title.textContent = pills.length ? "비슷한 약을 찾았어요" : "일치하는 약이 없어요";
-      advice.textContent = pills.length
-        ? "위 사진과 비교해서 확인해 주세요."
-        : "약을 더 가까이, 글자가 바로 보이게 다시 찍어 주세요.";
-      list.replaceChildren(...pills.map(makeCard));
-
-      const hiddenCards = [...list.children].slice(FIRST_COUNT);
-      hiddenCards.forEach((card) => { card.hidden = true; });
-      moreButton.hidden = hiddenCards.length === 0;
-      moreButton.textContent = `${hiddenCards.length}개 더 보기`;
-      moreButton.onclick = () => {
-        hiddenCards.forEach((card) => { card.hidden = false; });
-        moreButton.hidden = true;
-      };
-      showScreen(true);
-      title.focus({ preventScroll: true });
-    }
-
-    function showScreen(isResult) {
-      form.hidden = isResult;
-      result.hidden = !isResult;
-      document.body.classList.toggle("has-result", isResult);
-      window.scrollTo(0, 0);
-    }
-
-    function setBusy(isBusy) {
-      form.classList.toggle("busy", isBusy);
-      findButton.disabled = isBusy || !firstInput.files[0];
-      findButton.textContent = isBusy ? "사진을 읽고 있어요" : "약 찾기";
-      firstInput.disabled = isBusy;
-      secondInput.disabled = isBusy;
-      removeButton.disabled = isBusy;
-    }
-
-    firstInput.addEventListener("change", () => changePhoto(firstInput));
-    secondInput.addEventListener("change", () => changePhoto(secondInput));
-    removeButton.addEventListener("click", () => {
-      secondInput.value = "";
-      changePhoto(secondInput);
-    });
-    document.querySelector("#again").addEventListener("click", () => {
-      // 이전 약의 사진이 다음 약과 섞이지 않게 둘 다 비운다.
-      form.reset();
-      changePhoto(firstInput);
-      changePhoto(secondInput);
-      showScreen(false);
-    });
-
-    form.addEventListener("submit", async (event) => {
-      event.preventDefault();
-      const body = new FormData();
-      body.append("photo", firstInput.files[0]);
-      if (secondInput.files[0]) body.append("second_photo", secondInput.files[0]);
-
-      showError("");
-      setBusy(true);
-      try {
-        const response = await fetch("/identify", { method: "POST", body });
-        if (!response.ok) throw new Error(`HTTP ${response.status}`);
-        showResult(await response.json());
-      } catch (error) {
-        // "찾는 약이 없음"과 "검색 실패"를 약사가 구분할 수 있어야 한다.
-        showError("사진을 읽지 못했어요. 약이 없다는 뜻은 아니에요. 잠시 뒤 다시 시도해 주세요.");
-      } finally {
-        setBusy(false);
+        const imprint = [features.imprint_front, features.imprint_back]
+          .filter(Boolean)
+          .join(", ");
+        const values = document.createElement("b");
+        values.textContent = [
+          imprint || "각인 못 읽음",
+          features.color || "색 모름",
+          features.shape || "모양 모름",
+        ].join(", ");
+        document
+          .querySelector("#read")
+          .replaceChildren("첫 사진에서 읽은 값 ", values);
       }
-    });
-  </script>
-</body>
+
+      function addText(parent, tag, text, className = "") {
+        const element = document.createElement(tag);
+        element.textContent = text;
+        element.className = className;
+        parent.append(element);
+      }
+
+      function makeCard(pill) {
+        const card = document.createElement("li");
+        if (pill.item_image) {
+          const image = document.createElement("img");
+          image.src = pill.item_image;
+          image.alt = `${pill.item_name} 식약처 사진`;
+          image.loading = "lazy";
+          card.append(image);
+        } else {
+          addText(card, "div", "식약처 사진 없음", "no-image");
+        }
+
+        const info = document.createElement("div");
+        info.className = "info";
+        // "오뉴페시아정1밀리그램(피나스테리드)"에서 괄호 앞은 크게, 성분은 아래에 작게 보여 준다.
+        const fullName = pill.item_name || "이름 없음";
+        const cut = fullName.indexOf("(");
+        const name = cut > 0 ? fullName.slice(0, cut) : fullName;
+        const rest = cut > 0 ? fullName.slice(cut) : "";
+        addText(info, "h3", name);
+        addText(
+          info,
+          "p",
+          [rest, pill.entp_name].filter(Boolean).join(" "),
+          "maker",
+        );
+
+        const traits = document.createElement("div");
+        traits.className = "traits";
+        const imprint = [pill.print_front, pill.print_back]
+          .filter(Boolean)
+          .join(" / ");
+        addText(
+          traits,
+          "span",
+          imprint ? `각인 ${imprint}` : "각인 없음",
+          "imprint",
+        );
+        const color = [pill.color_class1, pill.color_class2]
+          .filter(Boolean)
+          .join(" / ");
+        if (color) addText(traits, "span", color);
+        if (pill.drug_shape) addText(traits, "span", pill.drug_shape);
+        info.append(traits);
+        card.append(info);
+        return card;
+      }
+
+      function showResult(data) {
+        const pills = data.candidates;
+        showMine(data.features);
+        title.textContent = pills.length
+          ? "비슷한 약을 찾았어요"
+          : "일치하는 약이 없어요";
+        advice.textContent = pills.length
+          ? "위 사진과 비교해서 확인해 주세요."
+          : "약을 더 가까이, 글자가 바로 보이게 다시 찍어 주세요.";
+        list.replaceChildren(...pills.map(makeCard));
+
+        const hiddenCards = [...list.children].slice(FIRST_COUNT);
+        hiddenCards.forEach((card) => {
+          card.hidden = true;
+        });
+        moreButton.hidden = hiddenCards.length === 0;
+        moreButton.textContent = `${hiddenCards.length}개 더 보기`;
+        moreButton.onclick = () => {
+          hiddenCards.forEach((card) => {
+            card.hidden = false;
+          });
+          moreButton.hidden = true;
+        };
+        showScreen(true);
+        title.focus({ preventScroll: true });
+      }
+
+      function showScreen(isResult) {
+        form.hidden = isResult;
+        result.hidden = !isResult;
+        document.body.classList.toggle("has-result", isResult);
+        window.scrollTo(0, 0);
+      }
+
+      function setBusy(isBusy) {
+        form.classList.toggle("busy", isBusy);
+        findButton.disabled = isBusy || !photos.has(firstInput);
+        findButton.textContent = isBusy ? "사진을 읽고 있어요" : "약 찾기";
+        firstInput.disabled = isBusy;
+        secondInput.disabled = isBusy;
+        removeButton.disabled = isBusy;
+      }
+
+      firstInput.addEventListener("change", () => openCrop(firstInput));
+      secondInput.addEventListener("change", () => openCrop(secondInput));
+      removeButton.addEventListener("click", () => removePhoto(secondInput));
+      document.querySelector("#again").addEventListener("click", () => {
+        // 이전 약의 사진이 다음 약과 섞이지 않게 둘 다 비운다.
+        removePhoto(firstInput);
+        removePhoto(secondInput);
+        showScreen(false);
+      });
+
+      document
+        .querySelector("#crop-cancel")
+        .addEventListener("click", () => cropDialog.close());
+      document.querySelector("#crop-done").addEventListener("click", saveCrop);
+      zoomInput.addEventListener("input", drawCrop);
+      window.addEventListener("resize", () => {
+        if (cropDialog.open) drawCrop();
+      });
+
+      stage.addEventListener("pointerdown", (event) => {
+        stage.setPointerCapture(event.pointerId);
+        fingers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+      });
+      stage.addEventListener("pointermove", (event) => {
+        if (!fingers.has(event.pointerId)) return;
+        const before = getPinch();
+        fingers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+        const after = getPinch();
+        if (before.gap) {
+          zoomInput.value = Number(zoomInput.value) * (after.gap / before.gap);
+        }
+        moveCrop(after.x - before.x, after.y - before.y);
+      });
+      ["pointerup", "pointercancel"].forEach((name) => {
+        stage.addEventListener(name, (event) => fingers.delete(event.pointerId));
+      });
+      stage.addEventListener("keydown", (event) => {
+        const moves = {
+          ArrowLeft: [-20, 0],
+          ArrowRight: [20, 0],
+          ArrowUp: [0, -20],
+          ArrowDown: [0, 20],
+        };
+        if (!moves[event.key]) return;
+        event.preventDefault();
+        moveCrop(...moves[event.key]);
+      });
+
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        showError("");
+        setBusy(true);
+        try {
+          const body = new FormData();
+          body.append("photo", photos.get(firstInput), "photo.jpg");
+          if (photos.has(secondInput)) {
+            body.append("second_photo", photos.get(secondInput), "second.jpg");
+          }
+          const response = await fetch("/identify", { method: "POST", body });
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+          showResult(await response.json());
+        } catch (error) {
+          // "찾는 약이 없음"과 "검색 실패"를 약사가 구분할 수 있어야 한다.
+          showError(
+            "사진을 읽지 못했어요. 약이 없다는 뜻은 아니에요. 잠시 뒤 다시 시도해 주세요.",
+          );
+        } finally {
+          setBusy(false);
+        }
+      });
+    </script>
+  </body>
 </html>
