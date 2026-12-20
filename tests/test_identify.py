@@ -3,6 +3,7 @@ from unittest.mock import patch
 from fastapi.testclient import TestClient
 
 from app.main import app
+from app.models import Pill
 from app.schemas import PillFeatures
 
 client = TestClient(app)
@@ -13,11 +14,53 @@ def test_returns_features():
     features = PillFeatures(
         imprint_front="A15", imprint_back=None, color="하양", shape="원형"
     )
-
-    with patch("app.routers.pills.read_pill_photo", return_value=features):
+    with (
+        patch("app.routers.pills.read_pill_photo", return_value=features),
+        patch("app.routers.pills.search_pills", return_value=[]),
+    ):
         response = client.post(
             "/identify", files={"photo": ("pill.jpg", b"fake photo", "image/jpeg")}
         )
 
     assert response.status_code == 200
     assert response.json()["features"]["imprint_front"] == "A15"
+
+
+# 사진 올리면 검색으로 찾은 후보 약이 응답에 나와야 한다.
+def test_returns_candidates():
+    features = PillFeatures(
+        imprint_front="A15", imprint_back=None, color="하양", shape="원형"
+    )
+
+    pills = [Pill(item_seq="1", print_front="A15")]
+
+    with (
+        patch("app.routers.pills.read_pill_photo", return_value=features),
+        patch("app.routers.pills.search_pills", return_value=pills),
+    ):
+        response = client.post(
+            "/identify", files={"photo": ("pill.jpg", b"fake photo", "image/jpeg")}
+        )
+    assert response.status_code == 200
+    assert response.json()["candidates"][0]["item_seq"] == "1"
+
+
+# AI가 읽은 각인, 색, 모양이 검색했을 때 빠짐없이 잘 넘어가야 한다.
+def test_pass_features():
+    features = PillFeatures(
+        imprint_front="A15", imprint_back="B2", color="하양", shape="원형"
+    )
+    with (
+        patch("app.routers.pills.read_pill_photo", return_value=features),
+        patch("app.routers.pills.search_pills", return_value=[]) as fake_search,
+    ):
+        client.post(
+            "/identify", files={"photo": ("pill.jpg", b"fake photo", "image/jpeg")}
+        )
+
+    sent = fake_search.call_args.kwargs
+
+    assert sent["imprint"] == "A15"
+    assert sent["second_imprint"] == "B2"
+    assert sent["color"] == "하양"
+    assert sent["shape"] == "원형"
