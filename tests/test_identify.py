@@ -26,6 +26,33 @@ def test_returns_features():
     assert response.json()["features"]["imprint_front"] == "A15"
 
 
+# 반대쪽 면 사진도 올리면, 그 사진에서 읽은 각인도 검색으로 넘어가야 한다.
+# 500처럼 흔한 각인은 한 면만으로는 찾을 수 없음
+def test_second_photo():
+    first = PillFeatures(
+        imprint_front="500", imprint_back=None, color="하양", shape="타원형"
+    )
+    second = PillFeatures(
+        imprint_front="TYLENOL", imprint_back=None, color="노랑", shape="장방형"
+    )
+    with (
+        patch("app.routers.pills.read_pill_photo", side_effect=[first, second]),
+        patch("app.routers.pills.search_pills", return_value=[]) as fake_search,
+    ):
+        client.post(
+            "/identify",
+            files={
+                "photo": ("pill.jpg", b"fake photo", "image/jpeg"),
+                "second_photo": ("back.jpg", b"fake photo", "image/jpeg"),
+            },
+        )
+
+    sent = fake_search.call_args.kwargs
+
+    assert sent["imprint"] == "500"
+    assert sent["second_imprint"] == "TYLENOL"
+
+
 # 사진 올리면 검색으로 찾은 후보 약이 응답에 나와야 한다.
 def test_returns_candidates():
     features = PillFeatures(

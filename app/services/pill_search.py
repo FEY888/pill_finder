@@ -69,7 +69,7 @@ def score_pill(
     color: str | None,
     second_color: str | None,
     shape: str | None,
-    second_shpae: str | None,
+    second_shape: str | None,
 ) -> int:
     score = 0
 
@@ -81,7 +81,7 @@ def score_pill(
         score += 1
     if has_color(pill=pill, color=color) or has_color(pill=pill, color=second_color):
         score += 1
-    if has_shape(pill=pill, shape=shape) or has_shape(pill=pill, shape=second_shpae):
+    if has_shape(pill=pill, shape=shape) or has_shape(pill=pill, shape=second_shape):
         score += 1
     return score
 
@@ -129,7 +129,7 @@ def search_pills(
             color=color,
             second_color=second_color,
             shape=shape,
-            second_shpae=second_shape,
+            second_shape=second_shape,
         ),
         reverse=True,
     )

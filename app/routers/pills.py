@@ -9,14 +9,41 @@ router = APIRouter()
 
 
 @router.post("/identify")
-def identify(photo: UploadFile, session: SessionDep) -> IdentifyResponse:
+def identify(
+    photo: UploadFile,
+    session: SessionDep,
+    second_photo: UploadFile | None = None,
+) -> IdentifyResponse:
     content = photo.file.read()
     features = read_pill_photo(photo=content, content_type=photo.content_type)
+
+    # 두번 째 사진(다른 면 사진)이 있으면 그것도 읽기
+    if second_photo:
+        second_content = second_photo.file.read()
+        second = read_pill_photo(
+            photo=second_content, content_type=second_photo.content_type
+        )
+
+        # 사진마다 한 면만 찍혀 있으니 각 면의 각인도 사진마다 하나 씩 꺼낸다.
+        imprint = features.imprint_front or features.imprint_back or ""
+        second_imprint = second.imprint_front or second.imprint_back
+        second_color = second.color
+        second_shape = second.shape
+
+    # 사진이 한장 일 때
+    else:
+        imprint = features.imprint_front or ""
+        second_imprint = features.imprint_back
+        second_color = None
+        second_shape = None
+
     candidates = search_pills(
         session=session,
-        imprint=features.imprint_front or "",
-        second_imprint=features.imprint_back,
+        imprint=imprint,
+        second_imprint=second_imprint,
         color=features.color,
+        second_color=second_color,
         shape=features.shape,
+        second_shape=second_shape,
     )
     return IdentifyResponse(features=features, candidates=candidates)
