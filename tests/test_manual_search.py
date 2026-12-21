@@ -17,3 +17,10 @@ def test_search_candidates():
 
     assert response.status_code == 200
     assert response.json()[0]["item_seq"] == "1"
+
+
+# 개발자가 칸 이름 틀리게 보내면 422로 막는다 (shape -> shpae 같은 오타)
+def test_unknown_field():
+    response = client.post("/search", json={"imprint": "A15", "shpae": "원형"})
+
+    assert response.status_code == 422
