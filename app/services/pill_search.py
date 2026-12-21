@@ -5,6 +5,7 @@ from app.models import Pill
 LOGO_WORD = "마크"
 MAX_CANDIDATES = 10
 SPLIT_LINE_WORD = "분할선"
+DOT = "."
 
 
 def clean_text(text: str) -> str:
@@ -16,7 +17,13 @@ def clean_column(column):
     # 식약처 각인 칸에는 분할선이 글자로, 띄어쓰기가 제각각으로 들어있어서 검색어와 같은 규칙으로 맞춘다.
     without_split = func.replace(column, SPLIT_LINE_WORD, "")
     without_space = func.replace(without_split, " ", "")
-    return func.upper(without_space)
+    without_dot = func.replace(without_space, DOT, "")
+    return func.upper(without_dot)
+
+
+# 같은 약인지 비교 할 때 점과 대소문자를 무시한다. (D.W와 dw를 같게)
+def make_key(text: str) -> str:
+    return clean_text(text).replace(DOT, "").upper()
 
 
 # 약사가 입력한 각인이랑 실제 약의 각인이랑 같은지 다른지 확인
@@ -49,13 +56,13 @@ def has_shape(pill: Pill, shape: str | None) -> bool:
 
 # 앞면 뒷면 중 어느 곳을 먼저 찍었는지 모르므로 두 순서를 비교한다
 def has_both_imprints(pill: Pill, typed: str, second_typed: str) -> bool:
-    if not typed or not second_typed:
+    first = make_key(typed)
+    second = make_key(second_typed)
+    if not first or not second:
         return False
 
-    first = typed.upper()
-    second = second_typed.upper()
-    front = clean_text(pill.print_front or "").upper()
-    back = clean_text(pill.print_back or "").upper()
+    front = make_key(pill.print_front or "")
+    back = make_key(pill.print_back or "")
 
     is_same_order = front == first and back == second
     is_swapped = front == second and back == first
@@ -64,12 +71,14 @@ def has_both_imprints(pill: Pill, typed: str, second_typed: str) -> bool:
 
 def has_logo_side(pill: Pill, typed: str, second_typed: str) -> bool:
     # 한 면만 찍었을 경우 반대 쪽이 로고인지 알 수 없다.
-    if not typed or not second_typed:
+    first = make_key(typed)
+    second = make_key(second_typed)
+    if not first or not second:
         return False
 
-    keys = [typed.upper(), second_typed.upper()]
-    front = clean_text(pill.print_front or "").upper()
-    back = clean_text(pill.print_back or "").upper()
+    keys = [first, second]
+    front = make_key(pill.print_front or "")
+    back = make_key(pill.print_back or "")
 
     if front == LOGO_WORD:
         return back in keys
@@ -122,8 +131,9 @@ def search_pills(
     # 빈 각인으로 찾으면 각인이 "분할선"뿐인 약이 나오므로 글자가 있는 것만 모은다.
     keys = []
     for text in [typed, second_typed]:
-        if text:
-            keys.append(func.upper(text))
+        key = text.replace(DOT, "")
+        if key:
+            keys.append(func.upper(key))
 
     if not keys:
         return []

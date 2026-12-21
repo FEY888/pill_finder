@@ -299,3 +299,26 @@ def test_logo_first(memory_engine):
         pills = search_pills(session=session, imprint="A15", second_imprint="MR")
 
     assert pills[0].item_seq == "2"
+
+
+# AI가 각인의 .(점)을 놓쳐도 (D.W -> DW) 약을 찾아야 함.
+def test_ignore_dot(memory_engine):
+    with Session(memory_engine) as session:
+        session.add(Pill(item_seq="1", print_front="D.W"))
+        session.commit()
+
+        pills = search_pills(session=session, imprint="DW")
+
+    assert [pill.item_seq for pill in pills] == ["1"]
+
+
+# AI가 점(.)을 무시하고 읽어도(D.W -> DW) 앞 뒤 두면이 다 맞는 약이 1등이어야 한다.
+def test_dot_both_first(memory_engine):
+    with Session(memory_engine) as session:
+        session.add(Pill(item_seq="오답", print_front="DW", print_back="9"))
+        session.add(Pill(item_seq="정답", print_front="D.W", print_back="5"))
+        session.commit()
+
+        pills = search_pills(session=session, imprint="DW", second_imprint="5")
+
+    assert pills[0].item_seq == "정답"
