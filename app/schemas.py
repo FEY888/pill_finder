@@ -51,3 +51,13 @@ class IdentifyResponse(BaseModel):
     features: PillFeatures
     second_features: PillFeatures | None = None
     candidates: list[Pill]
+
+
+# /search 요청 -> 약사가 고친 특징(search_pills)가 받는 것과 똑같음!
+class SearchRequest(BaseModel):
+    imprint: str
+    second_imprint: str | None = None
+    color: Color | None = None
+    second_color: Color | None = None
+    shape: Shape | None = None
+    second_shape: Shape | None = None

@@ -2,7 +2,8 @@ from fastapi import APIRouter, UploadFile
 
 from app.clients.llm import read_pill_photo
 from app.db import SessionDep
-from app.schemas import IdentifyResponse
+from app.models import Pill
+from app.schemas import IdentifyResponse, SearchRequest
 from app.services.pill_search import search_pills
 
 router = APIRouter()
@@ -49,4 +50,17 @@ def identify(
     )
     return IdentifyResponse(
         features=features, second_features=second, candidates=candidates
+    )
+
+
+@router.post("/search")
+def search(body: SearchRequest, session: SessionDep) -> list[Pill]:
+    return search_pills(
+        session=session,
+        imprint=body.imprint,
+        second_imprint=body.second_imprint,
+        color=body.color,
+        second_color=body.second_color,
+        shape=body.shape,
+        second_shape=body.second_shape,
     )
