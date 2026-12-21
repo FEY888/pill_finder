@@ -3,7 +3,7 @@ from sqlmodel import Session, func, or_, select
 from app.models import Pill
 
 LOGO_WORD = "마크"
-MAX_CANDIDATES = 5
+MAX_CANDIDATES = 10
 SPLIT_LINE_WORD = "분할선"
 
 

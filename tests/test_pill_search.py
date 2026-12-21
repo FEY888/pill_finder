@@ -96,21 +96,18 @@ def test_exact_first(memory_engine):
     assert pills[0].item_seq == "2"
 
 
-# 정렬 되기전에 5개로 잘라버리는지? 5개로 잘 잘리는지? 테스트
+# 정렬 되기전에 10개로 잘라버리는지? 10개 정렬 후에 잘 잘리는지? 테스트
 def test_exact_not_cut(memory_engine):
     with Session(memory_engine) as session:
-        session.add(Pill(item_seq="1", print_front="A15"))
-        session.add(Pill(item_seq="2", print_front="A15"))
-        session.add(Pill(item_seq="3", print_front="A15"))
-        session.add(Pill(item_seq="4", print_front="A15"))
-        session.add(Pill(item_seq="5", print_front="A15"))
-        session.add(Pill(item_seq="6", print_front="a15"))
+        for number in range(10):
+            session.add(Pill(item_seq=str(number), print_front="A15"))
+        session.add(Pill(item_seq="정답", print_front="a15"))
         session.commit()
 
         pills = search_pills(session=session, imprint="a15")
 
-    assert pills[0].item_seq == "6"
-    assert len(pills) == 5
+    assert pills[0].item_seq == "정답"
+    assert len(pills) == 10
 
 
 # 약 앞면 뿐만 아니라 뒷면에 각인이랑도 정확히 같은 약이 1등으로 되는지 테스트
