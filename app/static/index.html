@@ -281,6 +281,70 @@
         font-weight: 600;
       }
 
+      /* 고쳐서 다시 찾기: AI가 잘못 읽었을 때 사진을 다시 찍지 않고 글자만 고친다 */
+      .fix {
+        margin: 16px 20px 0;
+        border-radius: 20px;
+        background: #fff;
+      }
+      .fix summary {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        min-height: 56px;
+        padding: 0 20px;
+        color: var(--blue);
+        font-weight: 600;
+        cursor: pointer;
+        list-style: none;
+      }
+      .fix summary::-webkit-details-marker {
+        display: none;
+      }
+      .fix summary::after {
+        content: "";
+        width: 8px;
+        height: 8px;
+        border-right: 2px solid currentColor;
+        border-bottom: 2px solid currentColor;
+        transform: rotate(45deg);
+      }
+      .fix[open] summary::after {
+        transform: rotate(-135deg);
+      }
+      .fix form {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px 10px;
+        padding: 0 20px 20px;
+      }
+      .fix label {
+        display: grid;
+        gap: 6px;
+        min-width: 0;
+        color: var(--sub);
+        font-size: 0.875rem;
+      }
+      .fix input,
+      .fix select {
+        width: 100%;
+        min-height: 48px;
+        padding: 0 12px;
+        border: 0;
+        border-radius: 12px;
+        background: var(--fill);
+        color: var(--ink);
+        font: inherit;
+        font-size: 1.0625rem; /* 16px보다 작으면 아이폰이 입력할 때 화면을 확대한다 */
+      }
+      .fix .find,
+      .fix .message {
+        grid-column: 1 / -1;
+      }
+      .fix .message {
+        margin: 0;
+      }
+
       /* 자르는 화면 */
       .crop {
         width: 100%;
@@ -535,6 +599,60 @@
             <button class="again" id="again" type="button">새로 찾기</button>
           </div>
         </div>
+        <details class="fix" id="fix">
+          <summary>각인이 틀렸으면 고쳐서 다시 찾기</summary>
+          <form id="fix-form">
+            <label>
+              한쪽 면 각인
+              <input name="imprint" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" />
+            </label>
+            <label>
+              반대쪽 각인
+              <input name="second_imprint" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" />
+            </label>
+            <label>
+              색
+              <select name="color">
+                <option value="">모름</option>
+                <option>하양</option>
+                <option>노랑</option>
+                <option>분홍</option>
+                <option>주황</option>
+                <option>파랑</option>
+                <option>갈색</option>
+                <option>연두</option>
+                <option>초록</option>
+                <option>투명</option>
+                <option>빨강</option>
+                <option>회색</option>
+                <option>보라</option>
+                <option>청록</option>
+                <option>자주</option>
+                <option>검정</option>
+                <option>남색</option>
+              </select>
+            </label>
+            <label>
+              모양
+              <select name="shape">
+                <option value="">모름</option>
+                <option>원형</option>
+                <option>타원형</option>
+                <option>장방형</option>
+                <option>기타</option>
+                <option>팔각형</option>
+                <option>사각형</option>
+                <option>삼각형</option>
+                <option>마름모형</option>
+                <option>육각형</option>
+                <option>오각형</option>
+                <option>반원형</option>
+              </select>
+            </label>
+            <p class="message" id="fix-message" role="alert" hidden></p>
+            <button class="find" id="fix-button">고친 값으로 다시 찾기</button>
+          </form>
+        </details>
         <div class="found">
           <h2 id="title" tabindex="-1"></h2>
           <p id="advice"></p>
@@ -590,6 +708,10 @@
       const stage = document.querySelector("#stage");
       const cropImage = document.querySelector("#crop-image");
       const zoomInput = document.querySelector("#zoom");
+      const fixBox = document.querySelector("#fix");
+      const fixForm = document.querySelector("#fix-form");
+      const fixButton = document.querySelector("#fix-button");
+      const fixMessage = document.querySelector("#fix-message");
 
       const photos = new Map(); // 입력칸 → 잘라 낸 사진. 원본은 보내지 않는다.
       const fingers = new Map(); // 화면에 닿은 손가락(마우스)의 위치
@@ -780,15 +902,43 @@
         return card;
       }
 
+      // AI가 읽은 값을 입력칸에 미리 넣어 둔다. 서버(/identify)가 검색에 쓴 값과 같은 규칙이다.
+      function fillFix(data) {
+        const first = data.features;
+        const second = data.second_features;
+        const fields = fixForm.elements;
+        if (second) {
+          fields.imprint.value = first.imprint_front || first.imprint_back || "";
+          fields.second_imprint.value =
+            second.imprint_front || second.imprint_back || "";
+        } else {
+          fields.imprint.value = first.imprint_front || "";
+          fields.second_imprint.value = first.imprint_back || "";
+        }
+        fields.color.value = first.color || (second && second.color) || "";
+        fields.shape.value = first.shape || (second && second.shape) || "";
+      }
+
       function showResult(data) {
-        const pills = data.candidates;
         showMine(data);
+        fillFix(data);
+        fixMessage.hidden = true;
+        // 못 찾았으면 고치는 칸을 바로 열어 둔다.
+        fixBox.open = data.candidates.length === 0;
+        showCandidates(data.candidates, false);
+        showScreen(true);
+        title.focus({ preventScroll: true });
+      }
+
+      function showCandidates(pills, isFixed) {
         title.textContent = pills.length
-          ? "비슷한 약을 찾았어요"
+          ? isFixed
+            ? "고친 값으로 찾은 약이에요"
+            : "비슷한 약을 찾았어요"
           : "일치하는 약이 없어요";
         advice.textContent = pills.length
           ? "위 사진과 비교해서 확인해 주세요."
-          : "약을 더 가까이, 글자가 바로 보이게 다시 찍어 주세요.";
+          : "각인을 고쳐서 다시 찾거나, 약을 더 가까이 찍어 주세요.";
         list.replaceChildren(...pills.map(makeCard));
 
         const hiddenCards = [...list.children].slice(FIRST_COUNT);
@@ -803,8 +953,6 @@
           });
           moreButton.hidden = true;
         };
-        showScreen(true);
-        title.focus({ preventScroll: true });
       }
 
       function showScreen(isResult) {
@@ -869,6 +1017,47 @@
         if (!moves[event.key]) return;
         event.preventDefault();
         moveCrop(...moves[event.key]);
+      });
+
+      fixForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const fields = fixForm.elements;
+        const imprint = fields.imprint.value.trim();
+        const secondImprint = fields.second_imprint.value.trim();
+        fixMessage.hidden = true;
+        if (!imprint && !secondImprint) {
+          fixMessage.textContent = "각인을 한 칸 이상 적어 주세요.";
+          fixMessage.hidden = false;
+          return;
+        }
+        fixButton.disabled = true;
+        fixButton.textContent = "찾고 있어요";
+        try {
+          const response = await fetch("/search", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              // 반대쪽 칸에만 적어도 찾을 수 있게 빈 칸을 앞으로 당긴다.
+              imprint: imprint || secondImprint,
+              second_imprint: imprint ? secondImprint || null : null,
+              color: fields.color.value || null,
+              shape: fields.shape.value || null,
+            }),
+          });
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+          showCandidates(await response.json(), true);
+          // 칸을 접으면 새 후보가 내 사진 바로 아래에 보인다.
+          fixBox.open = false;
+          window.scrollTo(0, 0);
+          title.focus({ preventScroll: true });
+        } catch (error) {
+          fixMessage.textContent =
+            "다시 찾지 못했어요. 약이 없다는 뜻은 아니에요. 잠시 뒤 다시 시도해 주세요.";
+          fixMessage.hidden = false;
+        } finally {
+          fixButton.disabled = false;
+          fixButton.textContent = "고친 값으로 다시 찾기";
+        }
       });
 
       form.addEventListener("submit", async (event) => {
