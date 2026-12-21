@@ -4,7 +4,7 @@ from sqlmodel import Session, delete
 
 from app.clients.mfds import fetch_pill_page
 from app.db import engine
-from app.models import Pill, create_tables
+from app.models import Pill
 
 PAGE_SIZE = 500  # 식약처 numOfRows 최대값
 KEEP_FIELDS = (
@@ -68,7 +68,6 @@ def save_pills(pills: list[dict]) -> None:
 
 
 if __name__ == "__main__":
-    create_tables()
     pills = download_all_pills()
     save_pills(pills=pills)
     print(len(pills))

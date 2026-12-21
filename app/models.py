@@ -1,7 +1,5 @@
 from sqlmodel import Field, SQLModel
 
-from app.db import engine
-
 
 class Pill(SQLModel, table=True):
     # ITEM_SEQ는 낱알마다 유일성이 보장되지 않아서 id를 pk로 둔다.
@@ -15,7 +13,3 @@ class Pill(SQLModel, table=True):
     drug_shape: str | None = None
     color_class1: str | None = None
     color_class2: str | None = None
-
-
-def create_tables() -> None:
-    SQLModel.metadata.create_all(engine)
