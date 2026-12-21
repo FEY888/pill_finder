@@ -236,6 +236,20 @@
         grid-auto-columns: 1fr;
         gap: 8px;
       }
+      .mine-photos figure {
+        margin: 0;
+        min-width: 0;
+      }
+      .mine-photos figcaption {
+        margin-top: 6px;
+        color: var(--sub);
+        font-size: 0.875rem;
+        line-height: 1.35;
+      }
+      .mine-photos figcaption b {
+        color: var(--ink);
+        font-weight: 600;
+      }
       .mine-photos img {
         display: block;
         width: 100%;
@@ -517,7 +531,7 @@
         <div class="mine">
           <div class="mine-photos" id="mine"></div>
           <div class="read-row">
-            <p class="read" id="read"></p>
+            <p class="read">AI가 읽은 값이에요</p>
             <button class="again" id="again" type="button">새로 찾기</button>
           </div>
         </div>
@@ -684,31 +698,31 @@
         showPhoto(crop.input);
       }
 
-      function addMyPhoto(input, name) {
+      // 사진 밑에 그 사진에서 AI가 읽은 값을 붙여서, 어느 사진을 잘못 읽었는지 바로 보이게 한다.
+      function addMyPhoto(input, name, features) {
         if (!photos.has(input)) return;
+        const figure = document.createElement("figure");
         const image = document.createElement("img");
         image.src = input.closest(".slot").querySelector("img").src;
         image.alt = name;
-        document.querySelector("#mine").append(image);
+        const caption = document.createElement("figcaption");
+        const imprint = features
+          ? [features.imprint_front, features.imprint_back].filter(Boolean).join(", ")
+          : "";
+        const values = document.createElement("b");
+        values.textContent = imprint || "각인 못 읽음";
+        const rest = features
+          ? [features.color || "색 모름", features.shape || "모양 모름"].join(", ")
+          : "읽은 값 없음";
+        caption.append(values, document.createElement("br"), rest);
+        figure.append(image, caption);
+        document.querySelector("#mine").append(figure);
       }
 
-      function showMine(features) {
+      function showMine(data) {
         document.querySelector("#mine").replaceChildren();
-        addMyPhoto(firstInput, "내가 찍은 한쪽 면");
-        addMyPhoto(secondInput, "내가 찍은 반대쪽 면");
-
-        const imprint = [features.imprint_front, features.imprint_back]
-          .filter(Boolean)
-          .join(", ");
-        const values = document.createElement("b");
-        values.textContent = [
-          imprint || "각인 못 읽음",
-          features.color || "색 모름",
-          features.shape || "모양 모름",
-        ].join(", ");
-        document
-          .querySelector("#read")
-          .replaceChildren("첫 사진에서 읽은 값 ", values);
+        addMyPhoto(firstInput, "내가 찍은 한쪽 면", data.features);
+        addMyPhoto(secondInput, "내가 찍은 반대쪽 면", data.second_features);
       }
 
       function addText(parent, tag, text, className = "") {
@@ -768,7 +782,7 @@
 
       function showResult(data) {
         const pills = data.candidates;
-        showMine(data.features);
+        showMine(data);
         title.textContent = pills.length
           ? "비슷한 약을 찾았어요"
           : "일치하는 약이 없어요";

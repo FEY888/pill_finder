@@ -32,6 +32,7 @@ def identify(
 
     # 사진이 한장 일 때
     else:
+        second = None
         imprint = features.imprint_front or ""
         second_imprint = features.imprint_back
         second_color = None
@@ -46,4 +47,6 @@ def identify(
         shape=features.shape,
         second_shape=second_shape,
     )
-    return IdentifyResponse(features=features, candidates=candidates)
+    return IdentifyResponse(
+        features=features, second_features=second, candidates=candidates
+    )

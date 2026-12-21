@@ -49,4 +49,5 @@ class PillFeatures(BaseModel):
 # /identify 응답 => features는 화면 입력 칸을 미리 채울때, candidates는 후보 약 목록을 보여 줄 때
 class IdentifyResponse(BaseModel):
     features: PillFeatures
+    second_features: PillFeatures | None = None
     candidates: list[Pill]

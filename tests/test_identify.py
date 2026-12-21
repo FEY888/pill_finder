@@ -53,6 +53,28 @@ def test_second_photo():
     assert sent["second_imprint"] == "TYLENOL"
 
 
+# 반대 쪽면도 AI가 읽은 특징 오게 하기
+def test_second_features():
+    first = PillFeatures(
+        imprint_front="500", imprint_back=None, color="하양", shape="타원형"
+    )
+    second = PillFeatures(
+        imprint_front="TYLENOL", imprint_back=None, color="노랑", shape="장방형"
+    )
+    with (
+        patch("app.routers.pills.read_pill_photo", side_effect=[first, second]),
+        patch("app.routers.pills.search_pills", return_value=[]),
+    ):
+        response = client.post(
+            "/identify",
+            files={
+                "photo": ("front.jpg", b"fake photo", "image/jpeg"),
+                "second_photo": ("back.jpg", b"fake photo", "image/jpeg"),
+            },
+        )
+    assert response.json()["second_features"]["imprint_front"] == "TYLENOL"
+
+
 # 사진 올리면 검색으로 찾은 후보 약이 응답에 나와야 한다.
 def test_returns_candidates():
     features = PillFeatures(
