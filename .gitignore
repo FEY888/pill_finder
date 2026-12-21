@@ -14,3 +14,4 @@ wheels/
 # 식약처에서 받은 데이터 (이용 조건 확인 전까지 올리지 않음)
 data/
 CLAUDE.md
+docs/concepts.md
