@@ -58,3 +58,12 @@ def test_reject_model_name():
     response = client.post("/confirmations", json={**BODY, "model_name": "gpt-fake"})
 
     assert response.status_code == 422
+
+
+# 후보는 10개이므로 그 밖의 순위가 오지 않게 한다.
+def test_wrong_rank():
+    zero = client.post("/confirmations", json={**BODY, "final_rank": 0})
+    eleven = client.post("/confirmations", json={**BODY, "final_rank": 11})
+
+    assert zero.status_code == 422
+    assert eleven.status_code == 422
