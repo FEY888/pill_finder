@@ -1,9 +1,9 @@
 import pytest
-
 from sqlmodel import Session, SQLModel, create_engine, select
 
 from app.models import Confirmation
 from app.services.confirmations import save_confirmation
+
 
 @pytest.fixture
 def memory_engine():
@@ -20,7 +20,7 @@ def test_save_confirmation(memory_engine):
             photo_count=1,
             item_seq="1",
             final_rank=1,
-            searched_imprint="A15"
+            searched_imprint="A15",
         )
         save_confirmation(session=session, confirmation=confirmation)
 

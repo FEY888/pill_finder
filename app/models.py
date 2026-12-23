@@ -17,11 +17,8 @@ class Pill(SQLModel, table=True):
     color_class2: str | None = None
 
 
-# 약사가 확정 누른 약 내역 기록과 실사용 정확도를 재기 위한 테이블 (사진과 환자 정보는 저장하지 않음)
-class Confirmation(SQLModel, table=True):
-    id: int | None = Field(default=None, primary_key=True)
-    created_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
-    model_name: str
+# 화면이 서버로 보내는 칸, table=True가 아니라서 DB 표는 아님.
+class ConfirmationBase(SQLModel):
     photo_count: int
     item_seq: str = Field(index=True)
     item_name: str | None = None
@@ -39,3 +36,10 @@ class Confirmation(SQLModel, table=True):
     searched_second_color: str | None = None
     searched_shape: str | None = None
     searched_second_shape: str | None = None
+
+
+# 약사가 확정 누른 약 기록 표 (사진과 환자 정보는 저장X)
+class Confirmation(ConfirmationBase, table=True):
+    id: int | None = Field(default=None, primary_key=True)
+    created_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
+    model_name: str
