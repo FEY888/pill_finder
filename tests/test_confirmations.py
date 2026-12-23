@@ -7,7 +7,7 @@ from sqlmodel import Session, SQLModel, create_engine, select
 from app.config import settings
 from app.main import app
 from app.models import Confirmation
-from app.services.confirmations import save_confirmation
+from app.services.confirmations import list_confirmations, save_confirmation
 
 
 @pytest.fixture
@@ -88,3 +88,59 @@ def test_wrong_photo_count():
     response = client.post("/confirmations", json={**BODY, "photo_count": 3})
 
     assert response.status_code == 422
+
+
+# 약 확정 내역은 최신 내역부터 오래된 순으로 한다. 테스트는 오래된 것 먼저 넣고 정렬을 안하는지 본다.
+def test_newest_first(memory_engine):
+    with Session(memory_engine) as session:
+        old = Confirmation(
+            model_name="gpt-test",
+            photo_count=1,
+            item_seq="old",
+            final_rank=1,
+            searched_imprint="A15",
+        )
+        new = Confirmation(
+            model_name="gpt-test",
+            photo_count=1,
+            item_seq="new",
+            final_rank=1,
+            searched_imprint="A15",
+        )
+        save_confirmation(session=session, confirmation=old)
+        save_confirmation(session=session, confirmation=new)
+
+    with Session(memory_engine) as session:
+        history = list_confirmations(session=session)
+
+    assert history[0].item_seq == "new"
+
+
+# 약 확정 내역이 50개만 오는지 테스트
+def test_history_limit(memory_engine):
+    with Session(memory_engine) as session:
+        for _ in range(51):
+            confirmation = Confirmation(
+                model_name="gpt-test",
+                photo_count=1,
+                item_seq="1",
+                final_rank=1,
+                searched_imprint="A15",
+            )
+            save_confirmation(session=session, confirmation=confirmation)
+
+    with Session(memory_engine) as session:
+        history = list_confirmations(session=session)
+
+    assert len(history) == 50
+
+
+# 내역 화면은 서버에 저장된 약 확정 기록을 목록으로 받는다.
+def test_history_api():
+    saved = Confirmation(id=1, model_name="gpt-test", **BODY)
+
+    with patch("app.routers.pills.list_confirmations", return_value=[saved]):
+        response = client.get("/confirmations")
+
+    assert response.status_code == 200
+    assert response.json()[0]["item_seq"] == "1"

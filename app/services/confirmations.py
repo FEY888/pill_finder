@@ -1,6 +1,9 @@
-from sqlmodel import Session
+from sqlmodel import Session, select
 
 from app.models import Confirmation
+
+# 약 확정 내역에 한번에 보여 줄 개수
+HISTORY_LIMIT = 50
 
 
 def save_confirmation(session: Session, confirmation: Confirmation) -> Confirmation:
@@ -8,3 +11,10 @@ def save_confirmation(session: Session, confirmation: Confirmation) -> Confirmat
     session.commit()
     session.refresh(confirmation)
     return confirmation
+
+
+def list_confirmations(session: Session) -> list[Confirmation]:
+    statement = (
+        select(Confirmation).order_by(Confirmation.id.desc()).limit(HISTORY_LIMIT)
+    )
+    return list(session.exec(statement).all())

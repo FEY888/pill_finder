@@ -5,7 +5,7 @@ from app.config import settings
 from app.db import SessionDep
 from app.models import Confirmation, Pill
 from app.schemas import ConfirmationCreate, IdentifyResponse, SearchRequest
-from app.services.confirmations import save_confirmation
+from app.services.confirmations import list_confirmations, save_confirmation
 from app.services.pill_search import search_pills
 
 router = APIRouter()
@@ -76,3 +76,9 @@ def confirm(body: ConfirmationCreate, session: SessionDep) -> Confirmation:
         body, update={"model_name": settings.openai_model}
     )
     return save_confirmation(session=session, confirmation=confirmation)
+
+
+# 약 확정 내역 화면용, 최신순으로 보여준다.
+@router.get("/confirmations")
+def history(session: SessionDep) -> list[Confirmation]:
+    return list_confirmations(session=session)
