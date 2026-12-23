@@ -518,6 +518,122 @@
         background: var(--fill);
         font-weight: 600;
       }
+      .confirm {
+        width: 100%;
+        min-height: 52px;
+        margin-top: 16px;
+        border-radius: 14px;
+        background: var(--blue-soft);
+        color: var(--blue-press);
+        font-weight: 600;
+      }
+      .confirm:active {
+        background: var(--fill);
+      }
+      .confirm:disabled {
+        background: var(--page);
+        color: var(--sub);
+        cursor: default;
+      }
+      .confirm.is-done {
+        background: var(--blue);
+        color: #fff;
+      }
+      /* 확정 내역 화면 */
+      .history-link {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        min-height: 44px;
+        margin: -32px 0 24px auto;
+        padding: 0 16px 0 12px;
+        border-radius: 999px;
+        background: var(--blue-soft);
+        color: var(--blue-press);
+        font-weight: 600;
+      }
+      .history-link:active {
+        background: var(--fill);
+      }
+      .history-link svg {
+        width: 20px;
+        height: 20px;
+        stroke: currentColor;
+      }
+      .history {
+        padding: 12px 20px 0;
+      }
+      .history h2 {
+        margin-top: 8px;
+      }
+      .history-search {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 8px;
+        margin-top: 20px;
+      }
+      .history-search input {
+        min-width: 0;
+        min-height: 52px;
+        padding: 0 14px;
+        border: 0;
+        border-radius: 14px;
+        background: #fff;
+        color: var(--ink);
+        font: inherit;
+        font-size: 1.0625rem; /* 16px보다 작으면 아이폰이 입력할 때 화면을 확대한다 */
+      }
+      .history-search .find {
+        min-height: 52px;
+        padding: 0 20px;
+      }
+      .history .message {
+        margin-top: 16px;
+      }
+      .history-empty {
+        margin-top: 28px;
+        color: var(--sub);
+      }
+      .records {
+        display: grid;
+        gap: 12px;
+        margin: 20px 0 24px;
+        padding: 0;
+        list-style: none;
+      }
+      .records li {
+        padding: 18px 18px 10px;
+        border-radius: 20px;
+        background: #fff;
+        overflow-wrap: anywhere;
+      }
+      .records h3 {
+        font-size: 1.125rem;
+        line-height: 1.35;
+        font-weight: 700;
+      }
+      .records p {
+        margin-top: 4px;
+        color: var(--sub);
+        font-size: 0.9375rem;
+      }
+      .records .read-change {
+        color: var(--ink);
+      }
+      .records button {
+        display: block;
+        min-height: 44px;
+        margin: 4px -4px 0 auto;
+        padding: 0 4px;
+        background: none;
+        color: var(--red);
+        font-size: 0.9375rem;
+        font-weight: 600;
+      }
+      .records button:disabled {
+        color: var(--sub);
+        cursor: default;
+      }
       .source {
         padding: 0 24px 40px;
         color: var(--sub);
@@ -528,6 +644,18 @@
   <body>
     <main>
       <form class="shoot" id="form">
+        <button class="history-link" id="open-history" type="button">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke-width="2"
+            stroke-linecap="round"
+            aria-hidden="true"
+          >
+            <path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01" />
+          </svg>
+          약 식별 확정 내역
+        </button>
         <h1>어떤 약인지<br />찾아볼게요</h1>
         <p class="guide">
           약 하나를 가까이 찍어 주세요.<br />환자 이름이 적힌 약 봉투는 나오지
@@ -663,6 +791,30 @@
           약 정보와 사진은 식품의약품안전처 낱알식별 정보예요.
         </p>
       </section>
+
+      <section class="history" id="history" hidden>
+        <button class="again" id="close-history" type="button">
+          돌아가기
+        </button>
+        <h2 id="history-title" tabindex="-1">약 식별 확정 내역</h2>
+        <form class="history-search" id="history-form" role="search">
+          <input
+            name="name"
+            type="search"
+            maxlength="40"
+            placeholder="약 이름으로 찾기"
+            aria-label="약 이름으로 찾기"
+            autocomplete="off"
+          />
+          <button class="find" type="submit">찾기</button>
+        </form>
+        <p class="message" id="history-message" role="alert" hidden></p>
+        <p class="history-empty" id="history-empty" hidden></p>
+        <ol class="records" id="records"></ol>
+        <p class="source">
+          최근 50개까지 보여 줘요. 그 전 기록은 약 이름으로 찾아 주세요.
+        </p>
+      </section>
     </main>
 
     <dialog class="crop" id="crop" aria-labelledby="crop-title">
@@ -712,10 +864,22 @@
       const fixForm = document.querySelector("#fix-form");
       const fixButton = document.querySelector("#fix-button");
       const fixMessage = document.querySelector("#fix-message");
+      const historyScreen = document.querySelector("#history");
+      const historyForm = document.querySelector("#history-form");
+      const historyMessage = document.querySelector("#history-message");
+      const historyEmpty = document.querySelector("#history-empty");
+      const records = document.querySelector("#records");
 
       const photos = new Map(); // 입력칸 → 잘라 낸 사진. 원본은 보내지 않는다.
       const fingers = new Map(); // 화면에 닿은 손가락(마우스)의 위치
       const crop = { input: null, centerX: 0, centerY: 0 }; // 네모 한가운데에 오는 사진 속 위치
+      // 확정 기록용. AI가 처음 찾은 목록(first_rank)과 지금 목록을 찾은 값(searched_*)을 따로 기억한다.
+      const pick = {
+        identified: null,
+        photoCount: 1,
+        searched: null,
+        isDone: false,
+      };
 
       function showError(text) {
         message.textContent = text;
@@ -854,7 +1018,7 @@
         parent.append(element);
       }
 
-      function makeCard(pill) {
+      function makeCard(pill, rank) {
         const card = document.createElement("li");
         if (pill.item_image) {
           const image = document.createElement("img");
@@ -899,27 +1063,105 @@
         if (pill.drug_shape) addText(traits, "span", pill.drug_shape);
         info.append(traits);
         card.append(info);
+
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "confirm";
+        button.textContent = "이 약이 맞아요";
+        button.disabled = pick.isDone;
+        button.addEventListener("click", () => confirmPill(pill, rank, button));
+        card.append(button);
         return card;
       }
 
-      // AI가 읽은 값을 입력칸에 미리 넣어 둔다. 서버(/identify)가 검색에 쓴 값과 같은 규칙이다.
-      function fillFix(data) {
+      // 서버(/identify)가 AI 값으로 검색할 때와 같은 규칙. 사진이 두 장이면 사진마다 한 면씩 꺼낸다.
+      function getAiValues(data) {
         const first = data.features;
         const second = data.second_features;
-        const fields = fixForm.elements;
         if (second) {
-          fields.imprint.value = first.imprint_front || first.imprint_back || "";
-          fields.second_imprint.value =
-            second.imprint_front || second.imprint_back || "";
-        } else {
-          fields.imprint.value = first.imprint_front || "";
-          fields.second_imprint.value = first.imprint_back || "";
+          return {
+            imprint: first.imprint_front || first.imprint_back || null,
+            second_imprint: second.imprint_front || second.imprint_back || null,
+            color: first.color,
+            second_color: second.color,
+            shape: first.shape,
+            second_shape: second.shape,
+          };
         }
-        fields.color.value = first.color || (second && second.color) || "";
-        fields.shape.value = first.shape || (second && second.shape) || "";
+        return {
+          imprint: first.imprint_front || null,
+          second_imprint: first.imprint_back || null,
+          color: first.color,
+          second_color: null,
+          shape: first.shape,
+          second_shape: null,
+        };
+      }
+
+      // AI가 읽은 값을 입력칸에 미리 넣어 둔다.
+      function fillFix(data) {
+        const ai = getAiValues(data);
+        const second = data.second_features;
+        const fields = fixForm.elements;
+        fields.imprint.value = ai.imprint || "";
+        fields.second_imprint.value = ai.second_imprint || "";
+        fields.color.value = ai.color || (second && second.color) || "";
+        fields.shape.value = ai.shape || (second && second.shape) || "";
+      }
+
+      // 약사가 "이 약이 맞아요"를 누르면 기록을 남긴다. 사진과 환자 정보는 보내지 않는다.
+      async function confirmPill(pill, rank, button) {
+        if (pick.isDone) return;
+        pick.isDone = true; // 서버 답을 기다리는 동안 두 번 눌러도 한 번만 저장한다.
+        button.disabled = true;
+        button.textContent = "저장하고 있어요";
+        const ai = getAiValues(pick.identified);
+        const searched = pick.searched;
+        // item_seq는 낱알마다 유일하지 않아서(용량별 낱알) 같은 약인지는 id로 본다.
+        const firstIndex = pick.identified.candidates.findIndex(
+          (candidate) => candidate.id === pill.id,
+        );
+        try {
+          const response = await fetch("/confirmations", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              photo_count: pick.photoCount,
+              item_seq: pill.item_seq,
+              item_name: pill.item_name,
+              first_rank: firstIndex === -1 ? null : firstIndex + 1,
+              final_rank: rank,
+              read_imprint: ai.imprint,
+              read_second_imprint: ai.second_imprint,
+              read_color: ai.color,
+              read_second_color: ai.second_color,
+              read_shape: ai.shape,
+              read_second_shape: ai.second_shape,
+              searched_imprint: searched.imprint || "",
+              searched_second_imprint: searched.second_imprint,
+              searched_color: searched.color,
+              searched_second_color: searched.second_color,
+              searched_shape: searched.shape,
+              searched_second_shape: searched.second_shape,
+            }),
+          });
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+          list.querySelectorAll(".confirm").forEach((other) => {
+            other.disabled = true;
+          });
+          button.classList.add("is-done");
+          button.textContent = "확정했어요";
+        } catch (error) {
+          pick.isDone = false;
+          button.disabled = false;
+          button.textContent = "저장하지 못했어요. 다시 누르기";
+        }
       }
 
       function showResult(data) {
+        pick.identified = data;
+        pick.searched = getAiValues(data);
+        pick.isDone = false;
         showMine(data);
         fillFix(data);
         fixMessage.hidden = true;
@@ -939,7 +1181,9 @@
         advice.textContent = pills.length
           ? "위 사진과 비교해서 확인해 주세요."
           : "각인을 고쳐서 다시 찾거나, 약을 더 가까이 찍어 주세요.";
-        list.replaceChildren(...pills.map(makeCard));
+        list.replaceChildren(
+          ...pills.map((pill, index) => makeCard(pill, index + 1)),
+        );
 
         const hiddenCards = [...list.children].slice(FIRST_COUNT);
         hiddenCards.forEach((card) => {
@@ -953,6 +1197,102 @@
           });
           moreButton.hidden = true;
         };
+      }
+
+      // 약 이름, 언제, 몇 번째에서 골랐는지, AI가 읽은 각인을 약사가 고쳤는지만 보여 준다.
+      function makeRecord(record) {
+        const card = document.createElement("li");
+        const fullName = record.item_name || "이름 없음";
+        const cut = fullName.indexOf("(");
+        addText(card, "h3", cut > 0 ? fullName.slice(0, cut) : fullName);
+        // 서버는 UTC(끝에 Z)로 주고, 화면은 폰의 시간대로 보여 준다.
+        const time = new Date(record.created_at).toLocaleString("ko-KR", {
+          month: "long",
+          day: "numeric",
+          hour: "numeric",
+          minute: "2-digit",
+        });
+        addText(card, "p", `${time}, 후보 ${record.final_rank}번째에서 확정`);
+
+        const read = [record.read_imprint, record.read_second_imprint]
+          .filter(Boolean)
+          .join(" / ");
+        const searched = [record.searched_imprint, record.searched_second_imprint]
+          .filter(Boolean)
+          .join(" / ");
+        const readText = `AI가 읽은 각인 ${read || "없음"}`;
+        addText(
+          card,
+          "p",
+          searched === read ? readText : `${readText} → 고친 각인 ${searched}`,
+          "read-change",
+        );
+
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = "잘못 눌렀어요";
+        button.addEventListener("click", () => removeRecord(record, card, button));
+        card.append(button);
+        return card;
+      }
+
+      function showRecordsEmpty(name) {
+        historyEmpty.textContent = name
+          ? `"${name}"(으)로 확정한 기록이 없어요.`
+          : "아직 확정한 약이 없어요. 약을 찾고 \"이 약이 맞아요\"를 누르면 여기에 남아요.";
+        historyEmpty.hidden = records.children.length > 0;
+      }
+
+      async function loadRecords(name) {
+        historyMessage.hidden = true;
+        historyEmpty.hidden = true;
+        const query = name ? `?${new URLSearchParams({ name })}` : "";
+        try {
+          const response = await fetch(`/confirmations${query}`);
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+          records.replaceChildren(...(await response.json()).map(makeRecord));
+          showRecordsEmpty(name);
+        } catch (error) {
+          records.replaceChildren();
+          // "기록 없음"과 "불러오기 실패"를 약사가 구분할 수 있어야 한다.
+          historyMessage.textContent =
+            "내역을 불러오지 못했어요. 기록이 없다는 뜻은 아니에요. 잠시 뒤 다시 시도해 주세요.";
+          historyMessage.hidden = false;
+        }
+      }
+
+      async function removeRecord(record, card, button) {
+        if (!window.confirm(`${card.querySelector("h3").textContent} 확정 기록을 지울까요?`)) {
+          return;
+        }
+        button.disabled = true;
+        button.textContent = "지우고 있어요";
+        try {
+          const response = await fetch(`/confirmations/${record.id}`, {
+            method: "DELETE",
+          });
+          // 404는 이미 지워진 기록이라 화면에서도 빼면 된다.
+          if (!response.ok && response.status !== 404) {
+            throw new Error(`HTTP ${response.status}`);
+          }
+          card.remove();
+          showRecordsEmpty(historyForm.elements.name.value.trim());
+        } catch (error) {
+          button.disabled = false;
+          button.textContent = "지우지 못했어요. 다시 누르기";
+        }
+      }
+
+      function showHistory(isOpen) {
+        form.hidden = isOpen;
+        result.hidden = true;
+        historyScreen.hidden = !isOpen;
+        document.body.classList.toggle("has-result", isOpen);
+        window.scrollTo(0, 0);
+        if (!isOpen) return;
+        historyForm.elements.name.value = "";
+        loadRecords("");
+        document.querySelector("#history-title").focus({ preventScroll: true });
       }
 
       function showScreen(isResult) {
@@ -974,6 +1314,16 @@
       firstInput.addEventListener("change", () => openCrop(firstInput));
       secondInput.addEventListener("change", () => openCrop(secondInput));
       removeButton.addEventListener("click", () => removePhoto(secondInput));
+      document
+        .querySelector("#open-history")
+        .addEventListener("click", () => showHistory(true));
+      document
+        .querySelector("#close-history")
+        .addEventListener("click", () => showHistory(false));
+      historyForm.addEventListener("submit", (event) => {
+        event.preventDefault();
+        loadRecords(historyForm.elements.name.value.trim());
+      });
       document.querySelector("#again").addEventListener("click", () => {
         // 이전 약의 사진이 다음 약과 섞이지 않게 둘 다 비운다.
         removePhoto(firstInput);
@@ -1033,18 +1383,24 @@
         fixButton.disabled = true;
         fixButton.textContent = "찾고 있어요";
         try {
+          const searched = {
+            // 반대쪽 칸에만 적어도 찾을 수 있게 빈 칸을 앞으로 당긴다.
+            imprint: imprint || secondImprint,
+            second_imprint: imprint ? secondImprint || null : null,
+            color: fields.color.value || null,
+            shape: fields.shape.value || null,
+          };
           const response = await fetch("/search", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              // 반대쪽 칸에만 적어도 찾을 수 있게 빈 칸을 앞으로 당긴다.
-              imprint: imprint || secondImprint,
-              second_imprint: imprint ? secondImprint || null : null,
-              color: fields.color.value || null,
-              shape: fields.shape.value || null,
-            }),
+            body: JSON.stringify(searched),
           });
           if (!response.ok) throw new Error(`HTTP ${response.status}`);
+          pick.searched = {
+            ...searched,
+            second_color: null,
+            second_shape: null,
+          };
           showCandidates(await response.json(), true);
           // 칸을 접으면 새 후보가 내 사진 바로 아래에 보인다.
           fixBox.open = false;
@@ -1072,6 +1428,7 @@
           }
           const response = await fetch("/identify", { method: "POST", body });
           if (!response.ok) throw new Error(`HTTP ${response.status}`);
+          pick.photoCount = photos.has(secondInput) ? 2 : 1;
           showResult(await response.json());
         } catch (error) {
           // "찾는 약이 없음"과 "검색 실패"를 약사가 구분할 수 있어야 한다.
