@@ -18,3 +18,13 @@ def list_confirmations(session: Session) -> list[Confirmation]:
         select(Confirmation).order_by(Confirmation.id.desc()).limit(HISTORY_LIMIT)
     )
     return list(session.exec(statement).all())
+
+
+def delete_confirmation(session: Session, confirmation_id: int) -> bool:
+    confirmation = session.get(Confirmation, confirmation_id)
+    if confirmation is None:
+        return False
+
+    session.delete(confirmation)
+    session.commit()
+    return True

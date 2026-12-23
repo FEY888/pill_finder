@@ -7,7 +7,11 @@ from sqlmodel import Session, SQLModel, create_engine, select
 from app.config import settings
 from app.main import app
 from app.models import Confirmation
-from app.services.confirmations import list_confirmations, save_confirmation
+from app.services.confirmations import (
+    delete_confirmation,
+    list_confirmations,
+    save_confirmation,
+)
 
 
 @pytest.fixture
@@ -144,3 +148,41 @@ def test_history_api():
 
     assert response.status_code == 200
     assert response.json()[0]["item_seq"] == "1"
+
+
+# 약사가 잘못 확정 누른것은 내역에서 삭제되어야 한다.
+def test_delete_confirmation(memory_engine):
+    with Session(memory_engine) as session:
+        confirmation = Confirmation(model_name="gpt-test", **BODY)
+
+        save_confirmation(session=session, confirmation=confirmation)
+        delete_confirmation(session=session, confirmation_id=confirmation.id)
+
+    with Session(memory_engine) as session:
+        history = list_confirmations(session=session)
+
+    assert history == []
+
+
+# 없는 번호(이미 지운 기록 등)를 지우려고 하면 못 지운다.
+def test_delete_missing(memory_engine):
+    with Session(memory_engine) as session:
+        is_deleted = delete_confirmation(session=session, confirmation_id=999)
+
+    assert is_deleted is False
+
+
+# 잘못 누른 확정 내역 기록 삭제시 204
+def test_delete_api():
+    with patch("app.routers.pills.delete_confirmation", return_value=True):
+        response = client.delete("/confirmations/7")
+
+    assert response.status_code == 204
+
+
+# 없는 확정 내역 기록을 삭제하려고 하면 404
+def test_delete_api_missing():
+    with patch("app.routers.pills.delete_confirmation", return_value=False):
+        response = client.delete("/confirmations/7")
+
+    assert response.status_code == 404

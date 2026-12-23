@@ -1,11 +1,15 @@
-from fastapi import APIRouter, UploadFile
+from fastapi import APIRouter, HTTPException, UploadFile
 
 from app.clients.llm import read_pill_photo
 from app.config import settings
 from app.db import SessionDep
 from app.models import Confirmation, Pill
 from app.schemas import ConfirmationCreate, IdentifyResponse, SearchRequest
-from app.services.confirmations import list_confirmations, save_confirmation
+from app.services.confirmations import (
+    delete_confirmation,
+    list_confirmations,
+    save_confirmation,
+)
 from app.services.pill_search import search_pills
 
 router = APIRouter()
@@ -82,3 +86,11 @@ def confirm(body: ConfirmationCreate, session: SessionDep) -> Confirmation:
 @router.get("/confirmations")
 def history(session: SessionDep) -> list[Confirmation]:
     return list_confirmations(session=session)
+
+
+# 약사가 잘못 확정 누른 것은 삭제한다.
+@router.delete("/confirmations/{confirmation_id}", status_code=204)
+def remove(confirmation_id: int, session: SessionDep) -> None:
+    is_deleted = delete_confirmation(session=session, confirmation_id=confirmation_id)
+    if not is_deleted:
+        raise HTTPException(status_code=404, detail="확정 기록이 없어요")
