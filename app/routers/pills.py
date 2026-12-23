@@ -1,9 +1,11 @@
 from fastapi import APIRouter, UploadFile
 
 from app.clients.llm import read_pill_photo
+from app.config import settings
 from app.db import SessionDep
-from app.models import Pill
-from app.schemas import IdentifyResponse, SearchRequest
+from app.models import Confirmation, Pill
+from app.schemas import ConfirmationCreate, IdentifyResponse, SearchRequest
+from app.services.confirmations import save_confirmation
 from app.services.pill_search import search_pills
 
 router = APIRouter()
@@ -53,6 +55,7 @@ def identify(
     )
 
 
+# AI가 잘못 읽은 각인을 약사가 수정해서 다시 찾는다. 사진을 다시 보내지않아서 비용 발생 없고, 식약처가 멈춰도 동작한다.
 @router.post("/search")
 def search(body: SearchRequest, session: SessionDep) -> list[Pill]:
     return search_pills(
@@ -64,3 +67,12 @@ def search(body: SearchRequest, session: SessionDep) -> list[Pill]:
         shape=body.shape,
         second_shape=body.second_shape,
     )
+
+
+# 약사가 확정을 누르면 기록을 저장한다.
+@router.post("/confirmations")
+def confirm(body: ConfirmationCreate, session: SessionDep) -> Confirmation:
+    confirmation = Confirmation.model_validate(
+        body, update={"model_name": settings.openai_model}
+    )
+    return save_confirmation(session=session, confirmation=confirmation)

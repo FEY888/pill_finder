@@ -2,7 +2,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict
 
-from app.models import Pill
+from app.models import ConfirmationBase, Pill
 
 # 식약처 낱알 식별 데이터에 나오는 기본 색 16가지, 모양 11가지
 Color = Literal[
@@ -63,3 +63,8 @@ class SearchRequest(BaseModel):
     second_color: Color | None = None
     shape: Shape | None = None
     second_shape: Shape | None = None
+
+
+# 화면이 서버로 보내는 항목만 읽고 모르는(model_name) 항목이 오면 422
+class ConfirmationCreate(ConfirmationBase):
+    model_config = ConfigDict(extra="forbid")

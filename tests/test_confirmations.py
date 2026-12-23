@@ -1,6 +1,11 @@
+from unittest.mock import patch
+
 import pytest
+from fastapi.testclient import TestClient
 from sqlmodel import Session, SQLModel, create_engine, select
 
+from app.config import settings
+from app.main import app
 from app.models import Confirmation
 from app.services.confirmations import save_confirmation
 
@@ -10,6 +15,12 @@ def memory_engine():
     engine = create_engine("sqlite://")
     SQLModel.metadata.create_all(engine)
     return engine
+
+
+client = TestClient(app)
+
+# 화면이 보내는 칸만 넣은 가짜 요청
+BODY = {"photo_count": 1, "item_seq": "1", "final_rank": 1, "searched_imprint": "A15"}
 
 
 # 약사가 "이 약이 맞아요" 확정 버튼 누르면 그 기록이 DB에 남아야 한다.
@@ -29,3 +40,21 @@ def test_save_confirmation(memory_engine):
 
     assert len(saved) == 1
     assert saved[0].item_seq == "1"
+
+
+# 기록의 모델 이름은 서버 설정에서 한다. 화면에서 X (모델 비교 용이하게)
+def test_confirm_model_name():
+    saved = Confirmation(model_name="gpt-test", **BODY)
+
+    with patch("app.routers.pills.save_confirmation", return_value=saved) as save:
+        response = client.post("/confirmations", json=BODY)
+
+    assert response.status_code == 200
+    assert save.call_args.kwargs["confirmation"].model_name == settings.openai_model
+
+
+# 화면이 서버로 model_name을 보내면 422로 막기
+def test_reject_model_name():
+    response = client.post("/confirmations", json={**BODY, "model_name": "gpt-fake"})
+
+    assert response.status_code == 422
