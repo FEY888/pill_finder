@@ -67,3 +67,24 @@ def test_wrong_rank():
 
     assert zero.status_code == 422
     assert eleven.status_code == 422
+
+
+# 색 이름은 식약처 표기(하양)만 받는다.
+def test_wrong_color():
+    response = client.post("/confirmations", json={**BODY, "read_color": "흰색"})
+
+    assert response.status_code == 422
+
+
+# 모양 이름은 식약처 표기(원형)만 받는다.
+def test_wrong_shape():
+    response = client.post("/confirmations", json={**BODY, "read_shape": "동그라미"})
+
+    assert response.status_code == 422
+
+
+# 사진은 한 면 또는 두 면 이라 1장이나 2장 뿐이다
+def test_wrong_photo_count():
+    response = client.post("/confirmations", json={**BODY, "photo_count": 3})
+
+    assert response.status_code == 422

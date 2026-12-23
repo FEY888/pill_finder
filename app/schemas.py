@@ -72,3 +72,12 @@ class ConfirmationCreate(ConfirmationBase):
 
     first_rank: int | None = Field(default=None, ge=1, le=MAX_CANDIDATES)
     final_rank: int = Field(ge=1, le=MAX_CANDIDATES)
+    photo_count: Literal[1, 2]
+    read_color: Color | None = None
+    read_second_color: Color | None = None
+    read_shape: Shape | None = None
+    read_second_shape: Shape | None = None
+    searched_color: Color | None = None
+    searched_second_color: Color | None = None
+    searched_shape: Shape | None = None
+    searched_second_shape: Shape | None = None
