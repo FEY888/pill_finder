@@ -57,6 +57,21 @@ def test_confirm_model_name():
     assert save.call_args.kwargs["confirmation"].model_name == settings.openai_model
 
 
+#  약 확정 할 때 식약처 사진 주소도 받아서 내역에서 어떤 약인지 알아보게 한다.
+def test_confirm_image():
+    body = {**BODY, "item_image": "https://example.com/pill.jpg"}
+    saved = Confirmation(model_name="gpt-test", **BODY)
+
+    with patch("app.routers.pills.save_confirmation", return_value=saved) as save:
+        response = client.post("/confirmations", json=body)
+
+    assert response.status_code == 200
+    assert (
+        save.call_args.kwargs["confirmation"].item_image
+        == "https://example.com/pill.jpg"
+    )
+
+
 # 화면이 서버로 model_name을 보내면 422로 막기
 def test_reject_model_name():
     response = client.post("/confirmations", json={**BODY, "model_name": "gpt-fake"})
