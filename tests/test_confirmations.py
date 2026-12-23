@@ -186,3 +186,26 @@ def test_delete_api_missing():
         response = client.delete("/confirmations/7")
 
     assert response.status_code == 404
+
+
+# 약 확정 내역 기록에서 약 이름을 검색하면 검색한 약 확정 기록만 보여준다.
+def test_history_name(memory_engine):
+    with Session(memory_engine) as session:
+        renal = Confirmation(model_name="gpt-test", item_name="레날민정", **BODY)
+        tylenol = Confirmation(model_name="gpt-test", item_name="타이레놀정", **BODY)
+        save_confirmation(session=session, confirmation=renal)
+        save_confirmation(session=session, confirmation=tylenol)
+
+    with Session(memory_engine) as session:
+        history = list_confirmations(session=session, name="레날민")
+
+    assert len(history) == 1
+    assert history[0].item_name == "레날민정"
+
+
+def test_history_api_name():
+    with patch("app.routers.pills.list_confirmations", return_value=[]) as history:
+        response = client.get("/confirmations", params={"name": "레날민"})
+
+    assert response.status_code == 200
+    assert history.call_args.kwargs["name"] == "레날민"

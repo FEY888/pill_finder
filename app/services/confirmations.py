@@ -13,10 +13,12 @@ def save_confirmation(session: Session, confirmation: Confirmation) -> Confirmat
     return confirmation
 
 
-def list_confirmations(session: Session) -> list[Confirmation]:
-    statement = (
-        select(Confirmation).order_by(Confirmation.id.desc()).limit(HISTORY_LIMIT)
-    )
+def list_confirmations(session: Session, name: str | None = None) -> list[Confirmation]:
+    statement = select(Confirmation)
+    if name:
+        statement = statement.where(Confirmation.item_name.contains(name))
+
+    statement = statement.order_by(Confirmation.id.desc()).limit(HISTORY_LIMIT)
     return list(session.exec(statement).all())
 
 

@@ -84,8 +84,8 @@ def confirm(body: ConfirmationCreate, session: SessionDep) -> Confirmation:
 
 # 약 확정 내역 화면용, 최신순으로 보여준다.
 @router.get("/confirmations")
-def history(session: SessionDep) -> list[Confirmation]:
-    return list_confirmations(session=session)
+def history(session: SessionDep, name: str | None = None) -> list[Confirmation]:
+    return list_confirmations(session=session, name=name)
 
 
 # 약사가 잘못 확정 누른 것은 삭제한다.
