@@ -41,6 +41,26 @@ def test_trim_fields():
     assert "bizrno" not in pill
 
 
+# 마크, 보험코드, 분할선, 크기 칸도 새로 받는다.
+def test_tirm_new_fields():
+    item = {
+        "ITEM_SEQ": "1",
+        "MARK_CODE_FRONT_ANAL": "dw,cW",
+        "EDI_CODE": "123456789",
+        "LINE_FRONT": "+",
+        "LENG_LONG": "8.1",
+        "THICK": "3.2",
+    }
+
+    pill = trim_pill(item=item)
+
+    assert pill["mark_code_front_anal"] == "dw,cW"
+    assert pill["edi_code"] == "123456789"
+    assert pill["line_front"] == "+"
+    assert pill["leng_long"] == "8.1"
+    assert pill["thick"] == "3.2"
+
+
 # 식약처가 전체 501건 이라 해 놓고 실제 더 적게 주는 경우 에러 던진다.
 def test_count_mismatch():
     pages = [
@@ -91,6 +111,22 @@ def test_save_pills():
         saved = session.exec(select(Pill)).all()
 
     assert len(saved) == 2
+
+
+# Pill 테이블은 모르는 칸은 에러 없이 버리므로 새로운 데이터 칸이 DB에 저장되는지 본다.
+def test_save_new_fields():
+    engine = create_engine("sqlite://")
+    SQLModel.metadata.create_all(engine)
+
+    pills = [trim_pill(item={"ITEM_SEQ": "1", "EDI_CODE": "123456789", "THICK": "3.2"})]
+    with patch("scripts.download_pills.engine", engine):
+        save_pills(pills=pills)
+
+    with Session(engine) as session:
+        saved = session.exec(select(Pill)).one()
+
+    assert saved.edi_code == "123456789"
+    assert saved.thick == "3.2"
 
 
 # 새 데이터 넣다가 실패 시 롤백하여 기존 데이터는 그대로 남는다.

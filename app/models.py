@@ -15,6 +15,18 @@ class Pill(SQLModel, table=True):
     drug_shape: str | None = None
     color_class1: str | None = None
     color_class2: str | None = None
+    mark_code_front: str | None = None
+    mark_code_back: str | None = None
+    mark_code_front_img: str | None = None
+    mark_code_back_img: str | None = None
+    mark_code_front_anal: str | None = None
+    mark_code_back_anal: str | None = None
+    edi_code: str | None = None
+    line_front: str | None = None
+    line_back: str | None = None
+    leng_long: str | None = None
+    leng_short: str | None = None
+    thick: str | None = None
 
 
 # 화면이 서버로 보내는 칸, table=True가 아니라서 DB 표는 아님.

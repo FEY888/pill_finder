@@ -17,6 +17,18 @@ KEEP_FIELDS = (
     "DRUG_SHAPE",
     "COLOR_CLASS1",
     "COLOR_CLASS2",
+    "MARK_CODE_FRONT",
+    "MARK_CODE_BACK",
+    "MARK_CODE_FRONT_IMG",
+    "MARK_CODE_BACK_IMG",
+    "MARK_CODE_FRONT_ANAL",
+    "MARK_CODE_BACK_ANAL",
+    "EDI_CODE",
+    "LINE_FRONT",
+    "LINE_BACK",
+    "LENG_LONG",
+    "LENG_SHORT",
+    "THICK",
 )
 
 
