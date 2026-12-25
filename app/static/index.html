@@ -272,6 +272,35 @@
         color: var(--ink);
         font-weight: 600;
       }
+      /* 확정한 약: 내려 보거나 다시 찾아도 늘 보이게 위에 붙여 둔다 */
+      .picked {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-top: 10px;
+        padding: 8px 8px 8px 14px;
+        border-radius: 14px;
+        background: var(--blue-soft);
+        color: var(--blue-press);
+        font-size: 0.9375rem;
+        font-weight: 600;
+      }
+      .picked button {
+        flex: none;
+        min-height: 40px;
+        padding: 0 14px;
+        border-radius: 10px;
+        background: #fff;
+        color: var(--red);
+        font-weight: 600;
+      }
+      .read-buttons {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        column-gap: 14px;
+      }
       .again {
         flex: none;
         min-height: 44px;
@@ -607,6 +636,21 @@
         background: #fff;
         overflow-wrap: anywhere;
       }
+      .records .photo {
+        display: block;
+        width: 100%;
+        aspect-ratio: 780 / 426;
+        margin-bottom: 14px;
+        border-radius: 14px;
+        object-fit: contain;
+        background: var(--tray);
+      }
+      .records .no-photo {
+        display: grid;
+        place-items: center;
+        color: var(--sub);
+        font-size: 0.9375rem;
+      }
       .records h3 {
         font-size: 1.125rem;
         line-height: 1.35;
@@ -724,7 +768,16 @@
           <div class="mine-photos" id="mine"></div>
           <div class="read-row">
             <p class="read">AI가 읽은 값이에요</p>
-            <button class="again" id="again" type="button">새로 찾기</button>
+            <div class="read-buttons">
+              <button class="again" id="result-history" type="button">
+                약 식별 확정 내역
+              </button>
+              <button class="again" id="again" type="button">새로 찾기</button>
+            </div>
+          </div>
+          <div class="picked" id="picked" role="status" hidden>
+            <p id="picked-text"></p>
+            <button type="button" id="undo">되돌리기</button>
           </div>
         </div>
         <details class="fix" id="fix">
@@ -865,6 +918,8 @@
       const fixButton = document.querySelector("#fix-button");
       const fixMessage = document.querySelector("#fix-message");
       const historyScreen = document.querySelector("#history");
+      const pickedBar = document.querySelector("#picked");
+      const undoButton = document.querySelector("#undo");
       const historyForm = document.querySelector("#history-form");
       const historyMessage = document.querySelector("#history-message");
       const historyEmpty = document.querySelector("#history-empty");
@@ -879,6 +934,7 @@
         photoCount: 1,
         searched: null,
         isDone: false,
+        saved: null, // 저장된 확정 기록: 되돌리기에 쓸 기록 id와 어느 후보였는지
       };
 
       function showError(text) {
@@ -1069,6 +1125,10 @@
         button.className = "confirm";
         button.textContent = "이 약이 맞아요";
         button.disabled = pick.isDone;
+        if (pick.saved && pick.saved.pillId === pill.id) {
+          button.classList.add("is-done");
+          button.textContent = "확정했어요";
+        }
         button.addEventListener("click", () => confirmPill(pill, rank, button));
         card.append(button);
         return card;
@@ -1129,6 +1189,7 @@
               photo_count: pick.photoCount,
               item_seq: pill.item_seq,
               item_name: pill.item_name,
+              item_image: pill.item_image,
               first_rank: firstIndex === -1 ? null : firstIndex + 1,
               final_rank: rank,
               read_imprint: ai.imprint,
@@ -1146,11 +1207,16 @@
             }),
           });
           if (!response.ok) throw new Error(`HTTP ${response.status}`);
+          const saved = await response.json();
+          pick.saved = { id: saved.id, pillId: pill.id };
           list.querySelectorAll(".confirm").forEach((other) => {
             other.disabled = true;
           });
           button.classList.add("is-done");
           button.textContent = "확정했어요";
+          const name = (pill.item_name || "이 약").split("(")[0];
+          document.querySelector("#picked-text").textContent = `${name}(으)로 확정했어요`;
+          pickedBar.hidden = false;
         } catch (error) {
           pick.isDone = false;
           button.disabled = false;
@@ -1158,10 +1224,40 @@
         }
       }
 
+      // 잘못 누른 확정을 지우고, 다른 후보를 다시 고를 수 있게 버튼을 푼다.
+      async function undoPick() {
+        undoButton.disabled = true;
+        undoButton.textContent = "되돌리는 중";
+        try {
+          const response = await fetch(`/confirmations/${pick.saved.id}`, {
+            method: "DELETE",
+          });
+          // 404는 내역 화면에서 이미 지운 기록이라 되돌린 것과 같다.
+          if (!response.ok && response.status !== 404) {
+            throw new Error(`HTTP ${response.status}`);
+          }
+          pick.saved = null;
+          pick.isDone = false;
+          pickedBar.hidden = true;
+          list.querySelectorAll(".confirm").forEach((button) => {
+            button.disabled = false;
+            button.classList.remove("is-done");
+            button.textContent = "이 약이 맞아요";
+          });
+          undoButton.textContent = "되돌리기";
+        } catch (error) {
+          undoButton.textContent = "실패, 다시 누르기";
+        } finally {
+          undoButton.disabled = false;
+        }
+      }
+
       function showResult(data) {
         pick.identified = data;
         pick.searched = getAiValues(data);
         pick.isDone = false;
+        pick.saved = null;
+        pickedBar.hidden = true;
         showMine(data);
         fillFix(data);
         fixMessage.hidden = true;
@@ -1204,7 +1300,19 @@
         const card = document.createElement("li");
         const fullName = record.item_name || "이름 없음";
         const cut = fullName.indexOf("(");
-        addText(card, "h3", cut > 0 ? fullName.slice(0, cut) : fullName);
+        const name = cut > 0 ? fullName.slice(0, cut) : fullName;
+        // 확정할 때 약사가 보고 고른 그 식약처 사진이다. 사진 칸이 생기기 전 기록은 비어 있다.
+        if (record.item_image) {
+          const image = document.createElement("img");
+          image.className = "photo";
+          image.src = record.item_image;
+          image.alt = `${name} 식약처 사진`;
+          image.loading = "lazy";
+          card.append(image);
+        } else {
+          addText(card, "div", "식약처 사진 없음", "photo no-photo");
+        }
+        addText(card, "h3", name);
         // 서버는 UTC(끝에 Z)로 주고, 화면은 폰의 시간대로 보여 준다.
         const time = new Date(record.created_at).toLocaleString("ko-KR", {
           month: "long",
@@ -1230,7 +1338,7 @@
 
         const button = document.createElement("button");
         button.type = "button";
-        button.textContent = "잘못 눌렀어요";
+        button.textContent = "삭제하기";
         button.addEventListener("click", () => removeRecord(record, card, button));
         card.append(button);
         return card;
@@ -1283,13 +1391,20 @@
         }
       }
 
+      // 결과 화면에서 들어왔으면 돌아갈 때도 그 결과로 간다(찾던 약을 다시 찍지 않게).
+      let isHistoryFromResult = false;
+
       function showHistory(isOpen) {
-        form.hidden = isOpen;
-        result.hidden = true;
+        if (isOpen) isHistoryFromResult = !result.hidden;
         historyScreen.hidden = !isOpen;
-        document.body.classList.toggle("has-result", isOpen);
+        if (!isOpen) {
+          showScreen(isHistoryFromResult);
+          return;
+        }
+        form.hidden = true;
+        result.hidden = true;
+        document.body.classList.toggle("has-result", true);
         window.scrollTo(0, 0);
-        if (!isOpen) return;
         historyForm.elements.name.value = "";
         loadRecords("");
         document.querySelector("#history-title").focus({ preventScroll: true });
@@ -1314,8 +1429,12 @@
       firstInput.addEventListener("change", () => openCrop(firstInput));
       secondInput.addEventListener("change", () => openCrop(secondInput));
       removeButton.addEventListener("click", () => removePhoto(secondInput));
+      undoButton.addEventListener("click", undoPick);
       document
         .querySelector("#open-history")
+        .addEventListener("click", () => showHistory(true));
+      document
+        .querySelector("#result-history")
         .addEventListener("click", () => showHistory(true));
       document
         .querySelector("#close-history")
