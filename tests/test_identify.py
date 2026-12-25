@@ -53,6 +53,29 @@ def test_second_photo():
     assert sent["second_imprint"] == "TYLENOL"
 
 
+# 사진 두 장(빈 면 + Hanmi/`100 면)이면 사진마다 한 칸만 꺼내서 100을 버리는 문제(한 장일 땐 찾던 약).
+# 두 장일 때도 그 사진의 두 칸을 이어 붙여 `Hanmi 100`으로 넘겨야 한다.
+def test_second_photo_joined():
+    first = PillFeatures(
+        imprint_front=None, imprint_back=None, color="하양", shape="장방형"
+    )
+    second = PillFeatures(
+        imprint_front="Hanmi", imprint_back="100", color="하양", shape="장방형"
+    )
+    with (
+        patch("app.routers.pills.read_pill_photo", side_effect=[first, second]),
+        patch("app.routers.pills.search_pills", return_value=[]) as fake_search,
+    ):
+        client.post(
+            "/identify",
+            files={
+                "photo": ("pill.jpg", b"fake photo", "image/jpeg"),
+                "second_photo": ("back.jpg", b"fake photo", "image/jpeg"),
+            },
+        )
+    assert fake_search.call_args.kwargs["second_imprint"] == "Hanmi 100"
+
+
 # 반대 쪽면도 AI가 읽은 특징 오게 하기
 def test_second_features():
     first = PillFeatures(

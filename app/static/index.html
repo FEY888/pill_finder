@@ -1197,10 +1197,13 @@
       function getAiValues(data) {
         const first = data.features;
         const second = data.second_features;
+        // 서버 join_face와 같다: 사진 한 장의 두 칸(캡슐 Hanmi / 100)은 한 면의 글자로 이어 붙인다.
+        const joinFace = (face) =>
+          [face.imprint_front, face.imprint_back].filter(Boolean).join(" ") || null;
         if (second) {
           return {
-            imprint: first.imprint_front || first.imprint_back || null,
-            second_imprint: second.imprint_front || second.imprint_back || null,
+            imprint: joinFace(first),
+            second_imprint: joinFace(second),
             color: first.color,
             second_color: second.color,
             shape: first.shape,

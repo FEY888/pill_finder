@@ -4,7 +4,12 @@ from app.clients.llm import read_pill_photo
 from app.config import settings
 from app.db import SessionDep
 from app.models import Confirmation, Pill
-from app.schemas import ConfirmationCreate, IdentifyResponse, SearchRequest
+from app.schemas import (
+    ConfirmationCreate,
+    IdentifyResponse,
+    PillFeatures,
+    SearchRequest,
+)
 from app.services.confirmations import (
     delete_confirmation,
     list_confirmations,
@@ -13,6 +18,15 @@ from app.services.confirmations import (
 from app.services.pill_search import search_pills
 
 router = APIRouter()
+
+
+# 사진 한장에는 한면만 보이기 때문에 AI가 두칸에 나눠 적은 글자는 이어 붙인다.
+def join_face(features: PillFeatures) -> str:
+    parts = []
+    for imprint in [features.imprint_front, features.imprint_back]:
+        if imprint:
+            parts.append(imprint)
+    return " ".join(parts)
 
 
 @router.post("/identify")
@@ -32,8 +46,8 @@ def identify(
         )
 
         # 사진마다 한 면만 찍혀 있으니 각 면의 각인도 사진마다 하나 씩 꺼낸다.
-        imprint = features.imprint_front or features.imprint_back or ""
-        second_imprint = second.imprint_front or second.imprint_back
+        imprint = join_face(features=features)
+        second_imprint = join_face(features=second)
         second_color = second.color
         second_shape = second.shape
 
