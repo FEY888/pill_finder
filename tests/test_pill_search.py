@@ -382,6 +382,55 @@ def test_joined_back(memory_engine):
     assert pills[0].item_seq == "2"
 
 
+# 식약처는 로고를 '마크'라는 글자로 적는다('마크 ELT')
+# 약사도 AI도 실물 약에 보이는 글자(ELT)만 적으므로 글자만으로도 찾아야 한다.
+def test_ignores_logo_word(memory_engine):
+    with Session(memory_engine) as session:
+        session.add(Pill(item_seq="1", print_front="마크 ELT"))
+        session.commit()
+
+        pills = search_pills(session=session, imprint="ELT")
+
+    assert [pill.item_seq for pill in pills] == ["1"]
+
+
+# 보통 마크 + 각인글자 있으면 각인글자만 검색하면되는데 마크까지 검색란에 적는 경우가 있을 수 있다
+# => DB와 검색 둘다 마크를 지워서 검색하게 한다.
+def test_typed_logo_word(memory_engine):
+    with Session(memory_engine) as session:
+        session.add(Pill(item_seq="1", print_front="마크 ELT"))
+        session.commit()
+
+        pills = search_pills(session=session, imprint="마크ELT")
+
+    assert [pill.item_seq for pill in pills] == ["1"]
+
+
+# 실물로 N만 있는 약이랑 마크 + N 약이 있을 경우 검색할 때 둘다 후보에 들어와야하고 실물 N의 점수가 더 높아야 한다.
+def test_logo_word_after(memory_engine):
+    with Session(memory_engine) as session:
+        session.add(Pill(item_seq="1", print_front="마크 N"))
+        session.add(Pill(item_seq="2", print_front="N"))
+        session.commit()
+
+        pills = search_pills(session=session, imprint="N")
+
+    assert [pill.item_seq for pill in pills] == ["2", "1"]
+
+
+# 앞(`마크 ELT`)·뒤(`25`)를 두 장으로 다 맞게 읽어도, `마크` 때문에 두 면 점수를 못 받으면 `25`만 맞은 약과 동점이 된다.
+# 그래서 두 면을 비교할 때도 `마크`를 지운다.
+def test_two_photos_logo(memory_engine):
+    with Session(memory_engine) as session:
+        session.add(Pill(item_seq="1", print_front="XY", print_back="25"))
+        session.add(Pill(item_seq="2", print_front="마크 ELT", print_back="25"))
+        session.commit()
+
+        pills = search_pills(session=session, imprint="ELT", second_imprint="25")
+
+    assert pills[0].item_seq == "2"
+
+
 # 흔한 숫자 각인(`100`)이면 로고 약(`마크`/`100`)도 2점을 받는다 -> 캡슐 약의 붙인 각인이랑 동점이 되기때문에 붙인 각인의 점수를 더 줘서 1등으로 올린다.
 def test_joined_win_logo(memory_engine):
     with Session(memory_engine) as session:

@@ -18,7 +18,8 @@ def clean_column(column):
     without_split = func.replace(column, SPLIT_LINE_WORD, "")
     without_space = func.replace(without_split, " ", "")
     without_dot = func.replace(without_space, DOT, "")
-    return func.upper(without_dot)
+    without_logo = func.replace(without_dot, LOGO_WORD, "")
+    return func.upper(without_logo)
 
 
 # 같은 약인지 비교 할 때 점과 대소문자를 무시한다. (D.W와 dw를 같게)
@@ -61,8 +62,8 @@ def has_both_imprints(pill: Pill, typed: str, second_typed: str) -> bool:
     if not first or not second:
         return False
 
-    front = make_key(pill.print_front or "")
-    back = make_key(pill.print_back or "")
+    front = make_key(pill.print_front or "").replace(LOGO_WORD, "")
+    back = make_key(pill.print_back or "").replace(LOGO_WORD, "")
 
     is_same_order = front == first and back == second
     is_swapped = front == second and back == first
@@ -150,7 +151,7 @@ def search_pills(
     # 빈 각인으로 찾으면 각인이 "분할선"뿐인 약이 나오므로 글자가 있는 것만 모은다.
     keys = []
     for text in texts:
-        key = text.replace(DOT, "")
+        key = text.replace(DOT, "").replace(LOGO_WORD, "")
         if key:
             keys.append(func.upper(key))
 
