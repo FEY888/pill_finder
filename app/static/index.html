@@ -1165,6 +1165,11 @@
         const fields = fixForm.elements;
         fields.imprint.value = ai.imprint || "";
         fields.second_imprint.value = ai.second_imprint || "";
+        // 사진 한 장은 한 면뿐이라, AI가 두 덩어리로 나눠 적은 글자(캡슐 Wal / C49)는 한쪽 면 칸에 이어 보여 준다.
+        if (!second && ai.second_imprint) {
+          fields.imprint.value = [ai.imprint, ai.second_imprint].filter(Boolean).join(" ");
+          fields.second_imprint.value = "";
+        }
         fields.color.value = ai.color || (second && second.color) || "";
         fields.shape.value = ai.shape || (second && second.shape) || "";
       }
