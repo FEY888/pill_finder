@@ -272,13 +272,12 @@
         color: var(--ink);
         font-weight: 600;
       }
-      /* 확정한 약: 내려 보거나 다시 찾아도 늘 보이게 위에 붙여 둔다 */
+      /* 확정한 약: 내려 보거나 다시 찾아도 늘 보이게 아래 칸에 붙여 둔다 */
       .picked {
         display: flex;
         align-items: center;
         justify-content: space-between;
         gap: 12px;
-        margin-top: 10px;
         padding: 8px 8px 8px 14px;
         border-radius: 14px;
         background: var(--blue-soft);
@@ -307,6 +306,42 @@
         padding: 0 4px;
         background: none;
         color: var(--blue);
+        font-weight: 600;
+      }
+
+      /* AI가 읽은 값: 틀린 칸을 누르면 그 입력칸으로 바로 간다 */
+      .ai {
+        padding: 18px 20px 0;
+      }
+      .ai > p {
+        color: var(--sub);
+        font-size: 0.875rem;
+      }
+      .ai-chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 10px;
+      }
+      .ai-chips button {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        min-height: 44px;
+        padding: 0 14px;
+        border: 1.5px solid #c9d3ea;
+        border-radius: 12px;
+        background: #fff;
+        font-weight: 700;
+      }
+      .ai-chips button span {
+        color: var(--sub);
+        font-size: 0.75rem;
+        font-weight: 500;
+      }
+      .ai-chips button.is-empty {
+        border-style: dashed;
+        color: var(--sub);
         font-weight: 600;
       }
 
@@ -482,22 +517,86 @@
       }
       .candidates {
         display: grid;
-        gap: 14px;
-        margin: 24px 0 0;
+        gap: 8px;
+        margin: 20px 0 0;
         padding: 0;
         list-style: none;
       }
       .candidates li {
-        padding: 12px 12px 20px;
-        border-radius: 24px;
+        border-radius: 18px;
         background: #fff;
       }
-      .candidates img,
+      .candidates li.is-picked {
+        background: var(--blue-soft);
+        box-shadow: inset 0 0 0 2px var(--blue);
+      }
+      /* 후보는 모두 같은 크기로 두고, 약사가 누른 후보만 크게 펼친다(1번을 정답처럼 보이지 않게) */
+      .row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px;
+        cursor: pointer;
+      }
+      .row input {
+        flex: none;
+        width: 22px;
+        height: 22px;
+        margin: 0;
+        accent-color: var(--blue);
+      }
+      .thumb {
+        flex: none;
+        width: 64px;
+        height: 64px;
+        border-radius: 12px;
+        object-fit: contain;
+        background: var(--tray);
+      }
+      .row-text {
+        flex: 1;
+        min-width: 0;
+        overflow-wrap: anywhere;
+      }
+      .row-text h3 {
+        font-size: 1.0625rem;
+        line-height: 1.35;
+        font-weight: 700;
+      }
+      .diffs {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+        margin-top: 6px;
+      }
+      .diffs span {
+        padding: 3px 8px;
+        border-radius: 8px;
+        background: #fcebdd;
+        color: #8a3b0c;
+        font-size: 0.8125rem;
+        font-weight: 600;
+      }
+      .diffs .is-same {
+        background: var(--blue-soft);
+        color: var(--blue-press);
+      }
+      .is-picked .diffs .is-same {
+        background: #fff;
+      }
+      .detail {
+        display: none;
+        padding: 0 12px 14px;
+      }
+      .is-picked .detail {
+        display: block;
+      }
+      .detail > img,
       .no-image {
         display: block;
         width: 100%;
         aspect-ratio: 780 / 426;
-        border-radius: 16px;
+        border-radius: 14px;
         object-fit: contain;
         background: var(--tray);
       }
@@ -505,18 +604,8 @@
         display: grid;
         place-items: center;
       }
-      .info {
-        padding: 16px 10px 0;
-        overflow-wrap: anywhere;
-      }
-      .info h3 {
-        font-size: 1.25rem;
-        line-height: 1.35;
-        font-weight: 700;
-        letter-spacing: -0.025em;
-      }
       .maker {
-        margin-top: 2px;
+        margin-top: 10px;
         color: var(--sub);
         font-size: 0.9375rem;
       }
@@ -524,18 +613,17 @@
         display: flex;
         flex-wrap: wrap;
         gap: 6px;
-        margin: 14px 0 0;
+        margin: 10px 0 0;
         padding: 0;
       }
       .traits span {
         padding: 6px 11px;
         border-radius: 10px;
-        background: var(--page);
+        background: #fff;
         font-size: 0.9375rem;
         font-weight: 500;
       }
       .traits .imprint {
-        background: var(--blue-soft);
         color: var(--blue-press);
         font-weight: 600;
       }
@@ -553,16 +641,17 @@
         background: #fff;
       }
       .edi {
-        margin-top: 10px;
-        font-size: 1rem;
-        font-weight: 600;
+        margin-top: 2px;
+        font-size: 1.375rem;
+        font-weight: 700;
         font-variant-numeric: tabular-nums;
-        user-select: all;
+        letter-spacing: 0.02em;
       }
       .edi.is-empty {
         color: var(--sub);
+        font-size: 0.9375rem;
         font-weight: 500;
-        user-select: auto;
+        letter-spacing: 0;
       }
       .more {
         width: 100%;
@@ -572,26 +661,46 @@
         background: var(--fill);
         font-weight: 600;
       }
+      /* 고른 약과 확정 버튼: 한 손으로 누르기 쉽게 화면 아래 엄지 자리에 붙여 둔다 */
+      .pick-bar {
+        position: sticky;
+        bottom: 0;
+        z-index: 1;
+        display: grid;
+        gap: 12px;
+        padding: 14px 16px calc(16px + env(safe-area-inset-bottom));
+        border-radius: 24px 24px 0 0;
+        background: #fff;
+        box-shadow: 0 -6px 20px rgb(27 33 48 / 0.08);
+      }
+      .pick-info p {
+        color: var(--sub);
+        font-size: 0.875rem;
+      }
+      .pick-info .edi {
+        color: var(--ink);
+        font-size: 1.375rem;
+      }
+      .pick-info .edi.is-empty {
+        color: var(--sub);
+        font-size: 0.9375rem;
+      }
       .confirm {
         width: 100%;
-        min-height: 52px;
-        margin-top: 16px;
-        border-radius: 14px;
-        background: var(--blue-soft);
-        color: var(--blue-press);
-        font-weight: 600;
+        min-height: 56px;
+        border-radius: 16px;
+        background: var(--blue);
+        color: #fff;
+        font-size: 1.0625rem;
+        font-weight: 700;
       }
       .confirm:active {
-        background: var(--fill);
+        background: var(--blue-press);
       }
       .confirm:disabled {
         background: var(--page);
         color: var(--sub);
         cursor: default;
-      }
-      .confirm.is-done {
-        background: var(--blue);
-        color: #fff;
       }
       /* 확정 내역 화면 */
       .history-link {
@@ -798,7 +907,7 @@
         <div class="mine">
           <div class="mine-photos" id="mine"></div>
           <div class="read-row">
-            <p class="read">AI가 읽은 값이에요</p>
+            <p class="read">내가 찍은 사진</p>
             <div class="read-buttons">
               <button class="again" id="result-history" type="button">
                 약 식별 확정 내역
@@ -806,13 +915,13 @@
               <button class="again" id="again" type="button">새로 찾기</button>
             </div>
           </div>
-          <div class="picked" id="picked" role="status" hidden>
-            <p id="picked-text"></p>
-            <button type="button" id="undo">되돌리기</button>
-          </div>
+        </div>
+        <div class="ai">
+          <p>AI가 읽은 값 · 틀린 칸만 눌러서 고쳐요</p>
+          <div class="ai-chips" id="ai-chips"></div>
         </div>
         <details class="fix" id="fix">
-          <summary>각인이 틀렸으면 고쳐서 다시 찾기</summary>
+          <summary>고쳐서 다시 찾기</summary>
           <form id="fix-form">
             <label>
               한쪽 면 각인
@@ -874,6 +983,16 @@
         <p class="source">
           약 정보와 사진은 식품의약품안전처 낱알식별 정보예요.
         </p>
+        <div class="pick-bar" id="pick-bar">
+          <div class="pick-info" id="pick-info">
+            <p class="pick-hint" id="pick-hint">후보를 눌러 실물과 비교해 주세요.</p>
+          </div>
+          <button class="confirm" id="confirm" type="button" disabled>이 약으로 확정</button>
+          <div class="picked" id="picked" role="status" hidden>
+            <p id="picked-text"></p>
+            <button type="button" id="undo">되돌리기</button>
+          </div>
+        </div>
       </section>
 
       <section class="history" id="history" hidden>
@@ -950,6 +1069,9 @@
       const fixMessage = document.querySelector("#fix-message");
       const historyScreen = document.querySelector("#history");
       const pickedBar = document.querySelector("#picked");
+      const confirmButton = document.querySelector("#confirm");
+      const pickInfo = document.querySelector("#pick-info");
+      const aiChips = document.querySelector("#ai-chips");
       const undoButton = document.querySelector("#undo");
       const historyForm = document.querySelector("#history-form");
       const historyMessage = document.querySelector("#history-message");
@@ -966,6 +1088,7 @@
         searched: null,
         isDone: false,
         saved: null, // 저장된 확정 기록: 되돌리기에 쓸 기록 id와 어느 후보였는지
+        chosen: null, // 약사가 지금 눌러 둔 후보 { pill, rank }
       };
 
       function showError(text) {
@@ -1116,47 +1239,105 @@
         );
       }
 
+      // 서버 pill_search의 비교 규칙(분할선·마크·공백·점·대소문자 무시)을 화면에서 따라 한다.
+      // shortcut: 서버와 규칙이 두 벌이다. 후보마다 단서별 일치 여부를 서버가 돌려주면(A4) 이걸 지운다.
+      function toKey(text) {
+        return (text || "").replace(/분할선|마크|\s|\./g, "").toUpperCase();
+      }
+
+      // 지금 찾은 값과 다른 점만 주황으로 보여 준다. 찾을 때 안 넣은 단서(모름)는 비교하지 않는다.
+      function getDiffs(pill) {
+        const searched = pick.searched || {};
+        const typed = [searched.imprint, searched.second_imprint].map(toKey).filter(Boolean);
+        const faces = [pill.print_front, pill.print_back].map(toKey).filter(Boolean);
+        const imprint = [pill.print_front, pill.print_back].filter(Boolean).join(" / ");
+        // 두 글자를 읽었으면 둘 다 맞아야(앞뒤 한 면씩, 또는 한 면에 붙어서) 각인이 같다고 본다.
+        const isAll =
+          typed.length === 2
+            ? (faces.includes(typed[0]) && faces.includes(typed[1]) && faces.length === 2) ||
+              faces.includes(typed[0] + typed[1]) ||
+              faces.includes(typed[1] + typed[0])
+            : faces.includes(typed[0]);
+        const isSome = faces.some((face) => typed.includes(face));
+        const diffs = [];
+        if (typed.length && !isAll) {
+          diffs.push(`${isSome ? "각인 일부만 같음" : "각인 다름"} ${imprint || "없음"}`);
+        }
+        const colors = [searched.color, searched.second_color].filter(Boolean);
+        const pillColors = [pill.color_class1, pill.color_class2]
+          .filter(Boolean)
+          .flatMap((color) => color.split(", "));
+        if (colors.length && !colors.some((color) => pillColors.includes(color))) {
+          diffs.push(`색 다름 ${pillColors.join(", ") || "모름"}`);
+        }
+        const shapes = [searched.shape, searched.second_shape].filter(Boolean);
+        if (shapes.length && !shapes.includes(pill.drug_shape)) {
+          diffs.push(`모양 다름 ${pill.drug_shape || "모름"}`);
+        }
+        return diffs;
+      }
+
+      function splitName(pill) {
+        // "오뉴페시아정1밀리그램(피나스테리드)"에서 괄호 앞은 크게, 성분은 따로 작게 보여 준다.
+        const fullName = pill.item_name || "이름 없음";
+        const cut = fullName.indexOf("(");
+        return cut > 0
+          ? { name: fullName.slice(0, cut), rest: fullName.slice(cut) }
+          : { name: fullName, rest: "" };
+      }
+
       function makeCard(pill, rank) {
         const card = document.createElement("li");
+        const { name, rest } = splitName(pill);
+
+        const row = document.createElement("label");
+        row.className = "row";
+        const radio = document.createElement("input");
+        radio.type = "radio";
+        radio.name = "candidate";
+        radio.addEventListener("change", () => choosePill(pill, rank, card));
+        row.append(radio);
+        if (pill.item_image) {
+          const thumb = document.createElement("img");
+          thumb.className = "thumb";
+          thumb.src = pill.item_image;
+          thumb.alt = "";
+          thumb.loading = "lazy";
+          row.append(thumb);
+        }
+        const text = document.createElement("div");
+        text.className = "row-text";
+        addText(text, "h3", name);
+        const diffs = document.createElement("div");
+        diffs.className = "diffs";
+        const found = getDiffs(pill);
+        if (found.length) {
+          found.forEach((diff) => addText(diffs, "span", diff));
+        } else {
+          addText(diffs, "span", "다른 점 없음", "is-same");
+        }
+        text.append(diffs);
+        row.append(text);
+        card.append(row);
+
+        // 누른 후보만 식약처 사진을 크게 보여 실물과 비교하게 한다.
+        const detail = document.createElement("div");
+        detail.className = "detail";
         if (pill.item_image) {
           const image = document.createElement("img");
           image.src = pill.item_image;
-          image.alt = `${pill.item_name} 식약처 사진`;
+          image.alt = `${name} 식약처 사진`;
           image.loading = "lazy";
-          card.append(image);
+          detail.append(image);
         } else {
-          addText(card, "div", "식약처 사진 없음", "no-image");
+          addText(detail, "div", "식약처 사진 없음", "no-image");
         }
-
-        const info = document.createElement("div");
-        info.className = "info";
-        // "오뉴페시아정1밀리그램(피나스테리드)"에서 괄호 앞은 크게, 성분은 아래에 작게 보여 준다.
-        const fullName = pill.item_name || "이름 없음";
-        const cut = fullName.indexOf("(");
-        const name = cut > 0 ? fullName.slice(0, cut) : fullName;
-        const rest = cut > 0 ? fullName.slice(cut) : "";
-        addText(info, "h3", name);
-        addText(
-          info,
-          "p",
-          [rest, pill.entp_name].filter(Boolean).join(" "),
-          "maker",
-        );
-
+        addText(detail, "p", [rest, pill.entp_name].filter(Boolean).join(" "), "maker");
         const traits = document.createElement("div");
         traits.className = "traits";
-        const imprint = [pill.print_front, pill.print_back]
-          .filter(Boolean)
-          .join(" / ");
-        addText(
-          traits,
-          "span",
-          imprint ? `각인 ${imprint}` : "각인 없음",
-          "imprint",
-        );
-        const color = [pill.color_class1, pill.color_class2]
-          .filter(Boolean)
-          .join(" / ");
+        const imprint = [pill.print_front, pill.print_back].filter(Boolean).join(" / ");
+        addText(traits, "span", imprint ? `각인 ${imprint}` : "각인 없음", "imprint");
+        const color = [pill.color_class1, pill.color_class2].filter(Boolean).join(" / ");
         if (color) addText(traits, "span", color);
         if (pill.drug_shape) addText(traits, "span", pill.drug_shape);
         // 로고는 각인 글자로는 "마크"뿐이라, 식약처 마크 그림을 같이 보여 실물 로고와 비교하게 한다.
@@ -1174,23 +1355,57 @@
           }
           traits.append(mark);
         }
-        info.append(traits);
-
-        addEdi(info, pill.edi_code);
-        card.append(info);
-
-        const button = document.createElement("button");
-        button.type = "button";
-        button.className = "confirm";
-        button.textContent = "이 약이 맞아요";
-        button.disabled = pick.isDone;
-        if (pick.saved && pick.saved.pillId === pill.id) {
-          button.classList.add("is-done");
-          button.textContent = "확정했어요";
-        }
-        button.addEventListener("click", () => confirmPill(pill, rank, button));
-        card.append(button);
+        detail.append(traits);
+        card.append(detail);
         return card;
+      }
+
+      // 고른 후보를 펼치고, 아래 칸에 이름과 보험코드를 띄운다.
+      function choosePill(pill, rank, card) {
+        pick.chosen = { pill, rank };
+        list.querySelectorAll("li").forEach((item) => {
+          item.classList.toggle("is-picked", item === card);
+        });
+        pickInfo.replaceChildren();
+        addText(pickInfo, "p", `${splitName(pill).name} · 보험코드`);
+        addEdi(pickInfo, pill.edi_code);
+        pickInfo.lastChild.textContent = pickInfo.lastChild.textContent.replace("보험코드 ", "");
+        confirmButton.disabled = pick.isDone;
+      }
+
+      function resetChoice() {
+        pick.chosen = null;
+        pickInfo.replaceChildren();
+        addText(pickInfo, "p", "후보를 눌러 실물과 비교해 주세요.", "pick-hint");
+        confirmButton.disabled = true;
+      }
+
+      // 지금 찾은 값을 칸으로 보여 주고, 누르면 그 입력칸으로 바로 간다.
+      function showChips() {
+        const searched = pick.searched || {};
+        const join = (values) => [...new Set(values.filter(Boolean))].join(" / ");
+        const chips = [
+          ["imprint", "각인", searched.imprint],
+          ["second_imprint", "반대쪽", searched.second_imprint],
+          ["color", "색", join([searched.color, searched.second_color])],
+          ["shape", "모양", join([searched.shape, searched.second_shape])],
+        ];
+        aiChips.replaceChildren(
+          ...chips.map(([field, label, value]) => {
+            const chip = document.createElement("button");
+            chip.type = "button";
+            chip.className = value ? "" : "is-empty";
+            addText(chip, "span", label);
+            chip.append(value || "모름");
+            chip.addEventListener("click", () => {
+              fixBox.open = true;
+              const input = fixForm.elements[field];
+              input.focus({ preventScroll: true });
+              input.scrollIntoView({ block: "center", behavior: "smooth" });
+            });
+            return chip;
+          }),
+        );
       }
 
       // 서버(/identify)가 AI 값으로 검색할 때와 같은 규칙. 사진이 두 장이면 사진마다 한 면씩 꺼낸다.
@@ -1277,13 +1492,10 @@
           if (!response.ok) throw new Error(`HTTP ${response.status}`);
           const saved = await response.json();
           pick.saved = { id: saved.id, pillId: pill.id };
-          list.querySelectorAll(".confirm").forEach((other) => {
-            other.disabled = true;
-          });
-          button.classList.add("is-done");
-          button.textContent = "확정했어요";
-          const name = (pill.item_name || "이 약").split("(")[0];
-          document.querySelector("#picked-text").textContent = `${name}(으)로 확정했어요`;
+          button.hidden = true;
+          button.textContent = "이 약으로 확정";
+          document.querySelector("#picked-text").textContent =
+            `${splitName(pill).name}(으)로 확정했어요`;
           pickedBar.hidden = false;
         } catch (error) {
           pick.isDone = false;
@@ -1307,11 +1519,8 @@
           pick.saved = null;
           pick.isDone = false;
           pickedBar.hidden = true;
-          list.querySelectorAll(".confirm").forEach((button) => {
-            button.disabled = false;
-            button.classList.remove("is-done");
-            button.textContent = "이 약이 맞아요";
-          });
+          confirmButton.hidden = false;
+          confirmButton.disabled = !pick.chosen;
           undoButton.textContent = "되돌리기";
         } catch (error) {
           undoButton.textContent = "실패, 다시 누르기";
@@ -1326,7 +1535,9 @@
         pick.isDone = false;
         pick.saved = null;
         pickedBar.hidden = true;
+        confirmButton.hidden = false;
         showMine(data);
+        showChips();
         fillFix(data);
         fixMessage.hidden = true;
         // 못 찾았으면 고치는 칸을 바로 열어 둔다.
@@ -1348,6 +1559,7 @@
         list.replaceChildren(
           ...pills.map((pill, index) => makeCard(pill, index + 1)),
         );
+        resetChoice();
 
         const hiddenCards = [...list.children].slice(FIRST_COUNT);
         hiddenCards.forEach((card) => {
@@ -1499,6 +1711,9 @@
       secondInput.addEventListener("change", () => openCrop(secondInput));
       removeButton.addEventListener("click", () => removePhoto(secondInput));
       undoButton.addEventListener("click", undoPick);
+      confirmButton.addEventListener("click", () => {
+        if (pick.chosen) confirmPill(pick.chosen.pill, pick.chosen.rank, confirmButton);
+      });
       document
         .querySelector("#open-history")
         .addEventListener("click", () => showHistory(true));
@@ -1589,6 +1804,7 @@
             second_color: null,
             second_shape: null,
           };
+          showChips();
           showCandidates(await response.json(), true);
           // 칸을 접으면 새 후보가 내 사진 바로 아래에 보인다.
           fixBox.open = false;
