@@ -35,6 +35,7 @@ class ConfirmationBase(SQLModel):
     item_seq: str = Field(index=True)
     item_name: str | None = None
     item_image: str | None = None
+    edi_code: str | None = None
     first_rank: int | None = None
     final_rank: int
     read_imprint: str | None = None

@@ -72,6 +72,17 @@ def test_confirm_image():
     )
 
 
+# 약 확정할 때 보험코드도 받아 두기
+def test_confirm_edi_code():
+    body = {**BODY, "edi_code": "123456789"}
+    saved = Confirmation(model_name="gpt-test", **BODY)
+    with patch("app.routers.pills.save_confirmation", return_value=saved) as save:
+        response = client.post("/confirmations", json=body)
+
+    assert response.status_code == 200
+    assert save.call_args.kwargs["confirmation"].edi_code == "123456789"
+
+
 # 화면이 서버로 model_name을 보내면 422로 막기
 def test_reject_model_name():
     response = client.post("/confirmations", json={**BODY, "model_name": "gpt-fake"})
