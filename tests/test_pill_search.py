@@ -322,3 +322,73 @@ def test_dot_both_first(memory_engine):
         pills = search_pills(session=session, imprint="DW", second_imprint="5")
 
     assert pills[0].item_seq == "정답"
+
+
+# 캡슐 약은 뚜껑, 몸통 글자를 식약처가 한 칸에 붙여서 저장(Wal C49) - AI가 Wal, C49로 나눠 읽어도 약을 찾게 한다.
+def test_joined_imprint(memory_engine):
+    with Session(memory_engine) as session:
+        session.add(Pill(item_seq="1", print_front="Wal C49"))
+        session.commit()
+
+        pills = search_pills(session=session, imprint="Wal", second_imprint="C49")
+
+    assert [pill.item_seq for pill in pills] == ["1"]
+
+
+# 캡슐 약을 거꾸로 놓고 찍으면 AI가 C49, Wal 순으로 읽지만 순서가 바뀌어도 해당 약을 찾아야 한다.
+def test_joined_swapped(memory_engine):
+    with Session(memory_engine) as session:
+        session.add(Pill(item_seq="1", print_front="Wal C49"))
+        session.commit()
+
+        pills = search_pills(session=session, imprint="C49", second_imprint="Wal")
+
+    assert [pill.item_seq for pill in pills] == ["1"]
+
+
+# AI가 캡슐을 뒤집어 C49, Wal 순서로 읽어도 C49만 있는 약보다 Wal C49가 위에 와야 한다.
+def test_joined_swapped_first(memory_engine):
+    with Session(memory_engine) as session:
+        session.add(Pill(item_seq="1", print_front="C49"))
+        session.add(Pill(item_seq="2", print_front="Wal C49"))
+        session.commit()
+
+        pills = search_pills(session=session, imprint="C49", second_imprint="Wal")
+
+    assert pills[0].item_seq == "2"
+
+
+# 두 각인을 붙여서 맞은 약은 글자 하나만 맞은 약보다 위에 와야 한다.
+def test_joined_first(memory_engine):
+    with Session(memory_engine) as session:
+        session.add(Pill(item_seq="1", print_front="C49"))
+        session.add(Pill(item_seq="2", print_front="Wal C49"))
+        session.commit()
+
+        pills = search_pills(session=session, imprint="Wal", second_imprint="C49")
+
+    assert pills[0].item_seq == "2"
+
+
+# 캡슐 약 뿐만 아니라 정제 약 뒷면도 (MOK 5)같은 경우 붙여서 읽게 해서 순위를 올린다.
+def test_joined_back(memory_engine):
+    with Session(memory_engine) as session:
+        session.add(Pill(item_seq="1", print_front="XY", print_back="5"))
+        session.add(Pill(item_seq="2", print_front="AB", print_back="MOK 5"))
+        session.commit()
+
+        pills = search_pills(session=session, imprint="MOK", second_imprint="5")
+
+    assert pills[0].item_seq == "2"
+
+
+# 흔한 숫자 각인(`100`)이면 로고 약(`마크`/`100`)도 2점을 받는다 -> 캡슐 약의 붙인 각인이랑 동점이 되기때문에 붙인 각인의 점수를 더 줘서 1등으로 올린다.
+def test_joined_win_logo(memory_engine):
+    with Session(memory_engine) as session:
+        session.add(Pill(item_seq="1", print_front="마크", print_back="100"))
+        session.add(Pill(item_seq="2", print_front="Hanmi 100"))
+        session.commit()
+
+        pills = search_pills(session=session, imprint="Hanmi", second_imprint="100")
+
+    assert pills[0].item_seq == "2"

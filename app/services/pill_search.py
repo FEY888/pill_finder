@@ -87,6 +87,19 @@ def has_logo_side(pill: Pill, typed: str, second_typed: str) -> bool:
     return False
 
 
+# 식약처는 한 면 글자를 한 칸에 붙여 저장해서(`Wal C49`) AI가 나눠 적은 두 글자를 붙여 비교한다.
+def has_joined_imprint(pill: Pill, typed: str, second_typed: str) -> bool:
+    first = make_key(typed)
+    second = make_key(second_typed)
+    if not first or not second:
+        return False
+
+    joined = [first + second, second + first]
+    front = make_key(pill.print_front or "")
+    back = make_key(pill.print_back or "")
+    return front in joined or back in joined
+
+
 # 색, 각인 대소문자 입력, 모양, 로고 등 맞는 단서마다 점수를 더한다. 걸러내지 않아서 색이나 모양을 잘못 읽어도 정답 약이 후보에서 빠지지 않는다.
 def score_pill(
     pill: Pill,
@@ -102,6 +115,8 @@ def score_pill(
     # 앞 뒤 각인이 둘 다 맞는 경우가 로고(마크)인가 하는 추측보다 더 강한 증거라 2점
     if has_both_imprints(pill=pill, typed=typed, second_typed=second_typed):
         score += 2
+    if has_joined_imprint(pill=pill, typed=typed, second_typed=second_typed):
+        score += 3
     if has_logo_side(pill=pill, typed=typed, second_typed=second_typed):
         score += 1
     if has_exact_case(pill=pill, typed=typed):
@@ -128,9 +143,13 @@ def search_pills(
     typed = clean_text(imprint)
     second_typed = clean_text(second_imprint or "")
 
+    texts = [typed, second_typed]
+    if typed and second_typed:
+        texts += [typed + second_typed, second_typed + typed]
+
     # 빈 각인으로 찾으면 각인이 "분할선"뿐인 약이 나오므로 글자가 있는 것만 모은다.
     keys = []
-    for text in [typed, second_typed]:
+    for text in texts:
         key = text.replace(DOT, "")
         if key:
             keys.append(func.upper(key))
