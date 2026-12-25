@@ -62,7 +62,7 @@
         cursor: pointer;
       }
       button:focus-visible,
-      .slot:focus-within {
+      .slot:has(input:focus-visible) {
         outline: 3px solid var(--blue);
         outline-offset: 3px;
       }
@@ -92,7 +92,7 @@
         font-weight: 700;
       }
       h1 {
-        margin-top: 20px;
+        margin-top: 14px;
         font-size: 1.875rem;
         line-height: 1.32;
         font-weight: 700;
@@ -125,28 +125,36 @@
         object-fit: cover;
       }
       /* 큰 사진 칸: 약을 어떻게 담아야 하는지 예시를 그려 둔다 */
-      .shot {
-        margin-top: 20px;
-        padding: 16px;
+      /* 사진 칸 두 개를 한 카드에 묶어, 아래 [약 찾기] 버튼에 가리지 않고 한 화면에 보이게 한다 */
+      .shot-card {
+        margin-top: 18px;
+        padding: 14px;
         border-radius: 24px;
         background: #161b26;
       }
       .viewfinder {
-        height: 230px;
+        height: clamp(150px, 24vh, 230px);
         border-radius: 16px;
         background: #2a2f38;
       }
+      /* 사진 자르기 화면의 동그란 점선 안내와 같은 모양으로 보여 준다 */
       .frame {
         position: absolute;
-        inset: 22px 22% 40px;
+        top: 16px;
+        bottom: 36px;
+        left: 50%;
+        transform: translateX(-50%);
+        aspect-ratio: 1;
+        display: grid;
+        place-items: center;
         border: 2px dashed rgb(255 255 255 / 0.55);
-        border-radius: 14px;
+        border-radius: 50%;
       }
       .sample {
         display: grid;
         place-items: center;
-        width: 112px;
-        height: 112px;
+        height: 86%; /* 동그란 점선 안을 약이 거의 채우게(자르기 화면에서 맞출 크기) */
+        aspect-ratio: 1;
         border-radius: 50%;
         background: #f4dce3;
         color: #b48593;
@@ -166,7 +174,7 @@
         justify-content: center;
         gap: 10px;
         min-height: 54px;
-        margin-top: 14px;
+        margin-top: 12px;
         border-radius: 14px;
         background: var(--blue);
         color: #fff;
@@ -185,31 +193,32 @@
       .slot.optional {
         display: flex;
         align-items: center;
-        gap: 14px;
-        margin-top: 12px;
-        padding: 12px 16px 12px 12px;
-        border-radius: 18px;
-        background: #fff;
+        gap: 12px;
+        margin-top: 10px;
+        padding: 8px 14px 8px 8px;
+        border-radius: 14px;
+        background: rgb(255 255 255 / 0.08);
+        color: #fff;
       }
       .slot.optional .disc {
         flex: none;
-        width: 56px;
-        height: 56px;
-        border-radius: 14px;
-        background: var(--page);
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        background: rgb(255 255 255 / 0.12);
       }
       .slot.optional .disc svg {
-        width: 26px;
-        height: 26px;
-        stroke: #7b859b;
+        width: 24px;
+        height: 24px;
+        stroke: rgb(255 255 255 / 0.85);
       }
       .optional-text strong {
         display: block;
-        font-size: 1.0625rem;
+        font-size: 1rem;
       }
       .optional-text span {
-        color: var(--sub);
-        font-size: 0.875rem;
+        color: rgb(255 255 255 / 0.75);
+        font-size: 0.8125rem;
       }
       .tips {
         margin-top: 18px;
@@ -452,9 +461,39 @@
       }
       .read-buttons {
         display: flex;
-        flex-wrap: wrap;
-        justify-content: flex-end;
-        column-gap: 14px;
+        flex: 1;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      /* 결과 화면 위 버튼: 내역(테두리)과 새로 찾기(채운 파랑)를 모양으로도 구분한다 */
+      .top-button {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        min-height: 44px;
+        padding: 0 14px 0 11px;
+        border-radius: 999px;
+        background: #fff;
+        box-shadow: inset 0 0 0 1.5px #c9d3ea;
+        color: var(--blue-press);
+        font-size: 0.9375rem;
+        font-weight: 600;
+      }
+      .top-button svg {
+        width: 18px;
+        height: 18px;
+        stroke: currentColor;
+      }
+      .top-button.is-main {
+        background: var(--blue);
+        box-shadow: none;
+        color: #fff;
+      }
+      .top-button:active {
+        background: var(--fill);
+      }
+      .top-button.is-main:active {
+        background: var(--blue-press);
       }
       .again {
         flex: none;
@@ -610,6 +649,7 @@
         top: 0;
         max-width: none;
         transform-origin: 0 0;
+        will-change: transform; /* 큰 폰 사진을 움직일 때마다 다시 그리지 않게 GPU 층으로 뺀다 */
         pointer-events: none;
         user-select: none;
       }
@@ -703,8 +743,8 @@
       }
       .thumb {
         flex: none;
-        width: 64px;
-        height: 64px;
+        width: 112px;
+        aspect-ratio: 780 / 426;
         border-radius: 12px;
         object-fit: contain;
         background: var(--tray);
@@ -715,29 +755,31 @@
         overflow-wrap: anywhere;
       }
       .row-text h3 {
-        font-size: 1.0625rem;
+        font-size: 1.125rem;
         line-height: 1.35;
         font-weight: 700;
       }
-      .diffs {
+      /* 식약처 값은 회색, 지금 찾은 값과 같은 것만 파랑 */
+      .facts {
         display: flex;
         flex-wrap: wrap;
         gap: 4px;
         margin-top: 6px;
       }
-      .diffs span {
+      .facts span {
         padding: 3px 8px;
         border-radius: 8px;
-        background: #fcebdd;
-        color: #8a3b0c;
+        background: var(--page);
+        color: #3d4559;
         font-size: 0.8125rem;
-        font-weight: 600;
+        font-weight: 500;
       }
-      .diffs .is-same {
+      .facts .is-same {
         background: var(--blue-soft);
         color: var(--blue-press);
+        font-weight: 600;
       }
-      .is-picked .diffs .is-same {
+      .is-picked .facts span {
         background: #fff;
       }
       .detail {
@@ -1000,10 +1042,12 @@
         </div>
         <h1>약 한 알을<br />가까이 찍어 주세요</h1>
 
+        <div class="shot-card">
         <label class="slot shot">
           <div class="disc viewfinder">
-            <span class="frame" aria-hidden="true"></span>
-            <span class="sample" aria-hidden="true">1</span>
+            <span class="frame" aria-hidden="true">
+              <span class="sample">1</span>
+            </span>
             <span class="frame-hint">점선 안에 약이 꽉 차게</span>
             <img alt="" hidden />
           </div>
@@ -1053,6 +1097,7 @@
             aria-label="반대쪽 면 사진 (선택)"
           />
         </label>
+        </div>
         <button class="remove" id="remove" type="button" hidden>
           반대쪽 사진 빼기
         </button>
@@ -1103,12 +1148,20 @@
         <div class="mine">
           <div class="mine-photos" id="mine"></div>
           <div class="read-row">
-            <p class="read">내가 찍은 사진</p>
             <div class="read-buttons">
-              <button class="again" id="result-history" type="button">
+              <button class="top-button" id="result-history" type="button">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                  <path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01" />
+                </svg>
                 약 식별 확정 내역
               </button>
-              <button class="again" id="again" type="button">새로 찾기</button>
+              <button class="top-button is-main" id="again" type="button">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M4 8h3l1.5-2.5h7L17 8h3v11H4z" />
+                  <circle cx="12" cy="13" r="3.2" />
+                </svg>
+                새로 찾기
+              </button>
             </div>
           </div>
         </div>
@@ -1267,6 +1320,9 @@
       const historyScreen = document.querySelector("#history");
       const pickedBar = document.querySelector("#picked");
       const confirmButton = document.querySelector("#confirm");
+      const pickBar = document.querySelector("#pick-bar");
+      const PICKED_SECONDS = 2.5;
+      let pickedTimer = 0;
       const pickInfo = document.querySelector("#pick-info");
       const aiChips = document.querySelector("#ai-chips");
       const undoButton = document.querySelector("#undo");
@@ -1315,15 +1371,29 @@
         return (stage.clientWidth / shortSide) * Number(zoomInput.value);
       }
 
-      function drawCrop() {
-        const scale = getScale();
+      // 네모 안에 사진 바깥의 빈 곳이 들어오지 않게 막는다.
+      function clampCrop(scale) {
         const half = stage.clientWidth / scale / 2;
-        // 네모 안에 사진 바깥의 빈 곳이 들어오지 않게 막는다.
         crop.centerX = Math.min(cropImage.naturalWidth - half, Math.max(half, crop.centerX));
         crop.centerY = Math.min(cropImage.naturalHeight - half, Math.max(half, crop.centerY));
+      }
+
+      function drawCrop() {
+        const scale = getScale();
+        clampCrop(scale);
         const left = stage.clientWidth / 2 - crop.centerX * scale;
         const top = stage.clientWidth / 2 - crop.centerY * scale;
         cropImage.style.transform = `translate(${left}px, ${top}px) scale(${scale})`;
+      }
+
+      // 손가락 이벤트는 화면 그리기보다 자주 온다. 한 프레임에 한 번만 그린다.
+      let drawFrame = 0;
+      function scheduleDraw() {
+        if (drawFrame) return;
+        drawFrame = requestAnimationFrame(() => {
+          drawFrame = 0;
+          drawCrop();
+        });
       }
 
       function moveCrop(x, y) {
@@ -1442,36 +1512,39 @@
         return (text || "").replace(/분할선|마크|\s|\./g, "").toUpperCase();
       }
 
-      // 지금 찾은 값과 다른 점만 주황으로 보여 준다. 찾을 때 안 넣은 단서(모름)는 비교하지 않는다.
-      function getDiffs(pill) {
+      // 후보마다 식약처 값을 그대로 보여 주고, 지금 찾은 값과 같은 것만 표시한다.
+      // AI는 색·모양을 자주 잘못 읽어서, "다름"을 경고처럼 보이면 정답 약을 의심하게 된다.
+      function getFacts(pill) {
         const searched = pick.searched || {};
         const typed = [searched.imprint, searched.second_imprint].map(toKey).filter(Boolean);
         const faces = [pill.print_front, pill.print_back].map(toKey).filter(Boolean);
-        const imprint = [pill.print_front, pill.print_back].filter(Boolean).join(" / ");
         // 두 글자를 읽었으면 둘 다 맞아야(앞뒤 한 면씩, 또는 한 면에 붙어서) 각인이 같다고 본다.
-        const isAll =
+        const isImprintSame =
           typed.length === 2
             ? (faces.includes(typed[0]) && faces.includes(typed[1]) && faces.length === 2) ||
               faces.includes(typed[0] + typed[1]) ||
               faces.includes(typed[1] + typed[0])
-            : faces.includes(typed[0]);
-        const isSome = faces.some((face) => typed.includes(face));
-        const diffs = [];
-        if (typed.length && !isAll) {
-          diffs.push(`${isSome ? "각인 일부만 같음" : "각인 다름"} ${imprint || "없음"}`);
-        }
+            : typed.length === 1 && faces.includes(typed[0]);
+        const imprint = [pill.print_front, pill.print_back].filter(Boolean).join(" / ");
+        const facts = [{ text: `각인 ${imprint || "없음"}`, isSame: isImprintSame }];
+
         const colors = [searched.color, searched.second_color].filter(Boolean);
-        const pillColors = [pill.color_class1, pill.color_class2]
-          .filter(Boolean)
-          .flatMap((color) => color.split(", "));
-        if (colors.length && !colors.some((color) => pillColors.includes(color))) {
-          diffs.push(`색 다름 ${pillColors.join(", ") || "모름"}`);
+        const pillColors = [
+          ...new Set(
+            [pill.color_class1, pill.color_class2]
+              .filter(Boolean)
+              .flatMap((color) => color.split(", ")),
+          ),
+        ];
+        if (pillColors.length) {
+          const isSame = colors.some((color) => pillColors.includes(color));
+          facts.push({ text: pillColors.join(", "), isSame });
         }
-        const shapes = [searched.shape, searched.second_shape].filter(Boolean);
-        if (shapes.length && !shapes.includes(pill.drug_shape)) {
-          diffs.push(`모양 다름 ${pill.drug_shape || "모름"}`);
+        if (pill.drug_shape) {
+          const shapes = [searched.shape, searched.second_shape].filter(Boolean);
+          facts.push({ text: pill.drug_shape, isSame: shapes.includes(pill.drug_shape) });
         }
-        return diffs;
+        return facts;
       }
 
       function splitName(pill) {
@@ -1505,15 +1578,12 @@
         const text = document.createElement("div");
         text.className = "row-text";
         addText(text, "h3", name);
-        const diffs = document.createElement("div");
-        diffs.className = "diffs";
-        const found = getDiffs(pill);
-        if (found.length) {
-          found.forEach((diff) => addText(diffs, "span", diff));
-        } else {
-          addText(diffs, "span", "다른 점 없음", "is-same");
-        }
-        text.append(diffs);
+        const facts = document.createElement("div");
+        facts.className = "facts";
+        getFacts(pill).forEach((fact) => {
+          addText(facts, "span", fact.isSame ? `✓ ${fact.text}` : fact.text, fact.isSame ? "is-same" : "");
+        });
+        text.append(facts);
         row.append(text);
         card.append(row);
 
@@ -1694,6 +1764,11 @@
           document.querySelector("#picked-text").textContent =
             `${splitName(pill).name}(으)로 확정했어요`;
           pickedBar.hidden = false;
+          // 후보를 가리지 않게 몇 초 뒤 접는다. 그 뒤 되돌리기는 확정 내역에서 지우면 된다.
+          clearTimeout(pickedTimer);
+          pickedTimer = setTimeout(() => {
+            pickBar.hidden = true;
+          }, PICKED_SECONDS * 1000);
         } catch (error) {
           pick.isDone = false;
           button.disabled = false;
@@ -1713,6 +1788,7 @@
           if (!response.ok && response.status !== 404) {
             throw new Error(`HTTP ${response.status}`);
           }
+          clearTimeout(pickedTimer);
           pick.saved = null;
           pick.isDone = false;
           pickedBar.hidden = true;
@@ -1731,6 +1807,8 @@
         pick.searched = getAiValues(data);
         pick.isDone = false;
         pick.saved = null;
+        clearTimeout(pickedTimer);
+        pickBar.hidden = false;
         pickedBar.hidden = true;
         confirmButton.hidden = false;
         showMine(data);
@@ -1741,6 +1819,7 @@
         fixBox.open = data.candidates.length === 0;
         showCandidates(data.candidates, false);
         showScreen(true);
+        history.pushState({ screen: "result" }, "");
         title.focus({ preventScroll: true });
       }
 
@@ -1869,22 +1948,20 @@
         }
       }
 
-      // 결과 화면에서 들어왔으면 돌아갈 때도 그 결과로 간다(찾던 약을 다시 찍지 않게).
-      let isHistoryFromResult = false;
+      // 화면을 바꿀 때마다 브라우저 기록에 한 칸 남긴다. 그래야 폰의 뒤로 가기가 앱을 나가지 않고 앞 화면으로 간다.
+      function openHistory() {
+        showHistoryView();
+        history.pushState({ screen: "history" }, "");
+      }
 
-      function showHistory(isOpen) {
-        if (isOpen) isHistoryFromResult = !result.hidden;
-        historyScreen.hidden = !isOpen;
-        if (!isOpen) {
-          showScreen(isHistoryFromResult);
-          return;
-        }
+      function showHistoryView(name = "") {
+        historyScreen.hidden = false;
         form.hidden = true;
         result.hidden = true;
         document.body.classList.toggle("has-result", true);
         window.scrollTo(0, 0);
-        historyForm.elements.name.value = "";
-        loadRecords("");
+        historyForm.elements.name.value = name;
+        loadRecords(name);
         document.querySelector("#history-title").focus({ preventScroll: true });
       }
 
@@ -1900,7 +1977,7 @@
               const item = document.createElement("li");
               const button = document.createElement("button");
               button.type = "button";
-              button.addEventListener("click", () => showHistory(true));
+              button.addEventListener("click", openHistory);
               if (record.item_image) {
                 const image = document.createElement("img");
                 image.src = record.item_image;
@@ -1954,24 +2031,49 @@
       confirmButton.addEventListener("click", () => {
         if (pick.chosen) confirmPill(pick.chosen.pill, pick.chosen.rank, confirmButton);
       });
-      document
-        .querySelector("#open-history")
-        .addEventListener("click", () => showHistory(true));
-      document
-        .querySelector("#result-history")
-        .addEventListener("click", () => showHistory(true));
-      document
-        .querySelector("#close-history")
-        .addEventListener("click", () => showHistory(false));
+      document.querySelector("#open-history").addEventListener("click", openHistory);
+      document.querySelector("#result-history").addEventListener("click", openHistory);
+      // 화면 안의 "돌아가기"도 뒤로 가기와 똑같이 기록을 한 칸 되돌린다.
+      document.querySelector("#close-history").addEventListener("click", () => history.back());
+      window.addEventListener("popstate", (event) => {
+        const screen = event.state?.screen ?? "home";
+        if (screen === "history") {
+          showHistoryView(event.state.name ?? "");
+          return;
+        }
+        // 결과 화면에서 첫 화면으로 돌아가면 다음 약을 찍을 차례라, 이전 약 사진이 섞이지 않게 비운다.
+        if (screen === "home" && !result.hidden) {
+          removePhoto(firstInput);
+          removePhoto(secondInput);
+        }
+        historyScreen.hidden = true;
+        showScreen(screen === "result");
+      });
+      // 이름으로 찾은 결과도 기록에 남겨서, 뒤로 가기를 누르면 첫 화면이 아니라 전체 내역으로 간다.
       historyForm.addEventListener("submit", (event) => {
         event.preventDefault();
-        loadRecords(historyForm.elements.name.value.trim());
+        const name = historyForm.elements.name.value.trim();
+        const isFiltered = Boolean(history.state?.name);
+        if (!name) {
+          if (isFiltered) history.back(); // 전체 내역 기록으로 돌아간다
+          else loadRecords("");
+          return;
+        }
+        // 이름만 바꿔 다시 찾으면 기록을 쌓지 않고 바꾼다. 뒤로 가기 한 번이면 전체 내역이다.
+        const state = { screen: "history", name };
+        if (isFiltered) history.replaceState(state, "");
+        else history.pushState(state, "");
+        loadRecords(name);
       });
       document.querySelector("#again").addEventListener("click", () => {
         // 이전 약의 사진이 다음 약과 섞이지 않게 둘 다 비운다.
         removePhoto(firstInput);
         removePhoto(secondInput);
-        showScreen(false);
+        if (history.state?.screen === "result") {
+          history.back(); // 결과 화면 기록을 지우고 첫 화면으로 (popstate가 화면을 바꾼다)
+        } else {
+          showScreen(false);
+        }
       });
 
       document
@@ -1992,10 +2094,22 @@
         const before = getPinch();
         fingers.set(event.pointerId, { x: event.clientX, y: event.clientY });
         const after = getPinch();
+        const oldScale = getScale();
         if (before.gap) {
           zoomInput.value = Number(zoomInput.value) * (after.gap / before.gap);
         }
-        moveCrop(after.x - before.x, after.y - before.y);
+        const newScale = getScale();
+        // 두 손가락 가운데에 있던 사진 위치가 확대해도 손가락 밑에 그대로 있게 한다.
+        const rect = stage.getBoundingClientRect();
+        const offsetX = before.x - rect.left - rect.width / 2;
+        const offsetY = before.y - rect.top - rect.height / 2;
+        crop.centerX += offsetX / oldScale - offsetX / newScale;
+        crop.centerY += offsetY / oldScale - offsetY / newScale;
+        // 손가락 가운데가 움직인 만큼 사진도 따라 움직인다.
+        crop.centerX -= (after.x - before.x) / newScale;
+        crop.centerY -= (after.y - before.y) / newScale;
+        clampCrop(newScale);
+        scheduleDraw();
       });
       ["pointerup", "pointercancel"].forEach((name) => {
         stage.addEventListener(name, (event) => fingers.delete(event.pointerId));
