@@ -148,6 +148,11 @@ def search_pills(
     if typed and second_typed:
         texts += [typed + second_typed, second_typed + typed]
 
+    # 한 칸에 띄어 쓴 각인(1 L)같이 십자 칸 글자처럼 읽는 순서가 뒤바뀌어도 찾게 한다.
+    chunks = imprint.split()
+    if len(chunks) == 2:
+        texts.append(clean_text(chunks[1] + chunks[0]))
+
     # 빈 각인으로 찾으면 각인이 "분할선"뿐인 약이 나오므로 글자가 있는 것만 모은다.
     keys = []
     for text in texts:

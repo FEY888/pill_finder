@@ -441,3 +441,27 @@ def test_joined_win_logo(memory_engine):
         pills = search_pills(session=session, imprint="Hanmi", second_imprint="100")
 
     assert pills[0].item_seq == "2"
+
+
+# 명도파25 같이 십자 분할선 칸에 대각선으로 찍힌 글자(L, 1)는 읽는 순서가 정해져 있지 않았다.
+# => 약사가 1 L 이런 식으로 타이핑해도 식약처가 저장한 L1 순서로 저장한 약을 찾아야 한다.
+def test_spaced_swapped(memory_engine):
+    with Session(memory_engine) as session:
+        session.add(Pill(item_seq="1", print_front="분할선L분할선1분할선"))
+        session.commit()
+
+        pills = search_pills(session=session, imprint="1 L")
+
+    assert [pill.item_seq for pill in pills] == ["1"]
+
+
+# 붙여서 쓴 1L은 순서 뒤집어서(L1) 찾지 않는다. 2글자 각인을 뒤집어서 찾으면 다른 약 각인일 확률이 높아서(약 67%) 오답 약이 나온다.
+# 순서를 바꿔 찾는 건 약사가 1 L 처럼 띄어 쓸 때만 찾게 한다.
+def test_unspaced_not_swapped(memory_engine):
+    with Session(memory_engine) as session:
+        session.add(Pill(item_seq="1", print_front="L1"))
+        session.commit()
+
+        pills = search_pills(session=session, imprint="1L")
+
+    assert pills == []
