@@ -2,6 +2,7 @@ from unittest.mock import patch
 
 from fastapi.testclient import TestClient
 
+from app.clients.llm import LLMUnavailableError
 from app.main import app
 from app.models import Pill
 from app.schemas import PillFeatures
@@ -24,6 +25,16 @@ def test_returns_features():
 
     assert response.status_code == 200
     assert response.json()["features"]["imprint_front"] == "A15"
+
+
+# OpenAI가 멈추면 500에러가 아니라 외부 장애 503으로 알려야 화면에 사진 인식 실패 등으로 알려 줄 수가 있게 된다.
+def test_llm_error_503():
+    with patch("app.routers.pills.read_pill_photo", side_effect=LLMUnavailableError):
+        response = client.post(
+            "/identify", files={"photo": ("pill.jpg", b"fake photo", "image/jpeg")}
+        )
+
+    assert response.status_code == 503
 
 
 # 반대쪽 면 사진도 올리면, 그 사진에서 읽은 각인도 검색으로 넘어가야 한다.

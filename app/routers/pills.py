@@ -1,6 +1,6 @@
 from fastapi import APIRouter, HTTPException, UploadFile
 
-from app.clients.llm import read_pill_photo
+from app.clients.llm import LLMUnavailableError, read_pill_photo
 from app.config import settings
 from app.db import SessionDep
 from app.models import Confirmation, Pill
@@ -29,21 +29,28 @@ def join_face(features: PillFeatures) -> str:
     return " ".join(parts)
 
 
+# OpenAI 장애는 내 서버에러 500이 아니라서 503으로 에러 던지기
+def read_photo(photo: UploadFile) -> PillFeatures:
+    try:
+        return read_pill_photo(photo=photo.file.read(), content_type=photo.content_type)
+    except LLMUnavailableError as error:
+        raise HTTPException(
+            status_code=503,
+            detail="사진 인식에 실패 했어요. 각인을 직접 입력 해 주세요",
+        ) from error
+
+
 @router.post("/identify")
 def identify(
     photo: UploadFile,
     session: SessionDep,
     second_photo: UploadFile | None = None,
 ) -> IdentifyResponse:
-    content = photo.file.read()
-    features = read_pill_photo(photo=content, content_type=photo.content_type)
+    features = read_photo(photo=photo)
 
     # 두번 째 사진(다른 면 사진)이 있으면 그것도 읽기
     if second_photo:
-        second_content = second_photo.file.read()
-        second = read_pill_photo(
-            photo=second_content, content_type=second_photo.content_type
-        )
+        second = read_photo(photo=second_photo)
 
         # 사진마다 한 면만 찍혀 있으니 각 면의 각인도 사진마다 하나 씩 꺼낸다.
         imprint = join_face(features=features)

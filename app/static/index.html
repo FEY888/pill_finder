@@ -2343,6 +2343,11 @@
             body.append("second_photo", photos.get(secondInput), "second.jpg");
           }
           const response = await fetch("/identify", { method: "POST", body });
+          // 503은 AI(OpenAI) 쪽 장애라서 우리 서버 고장과 다른 문구로 알린다.
+          if (response.status === 503) {
+            showError("AI가 지금 사진을 읽을 수 없어요. 약이 없다는 뜻은 아니에요. 잠시 뒤 다시 찍어 주세요.");
+            return;
+          }
           if (!response.ok) throw new Error(`HTTP ${response.status}`);
           pick.photoCount = photos.has(secondInput) ? 2 : 1;
           showResult(await response.json());
