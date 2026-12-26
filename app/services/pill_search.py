@@ -88,6 +88,42 @@ def has_logo_side(pill: Pill, typed: str, second_typed: str) -> bool:
     return False
 
 
+# 식약처가 적어 둔 로고의 닮은 글자 목록(mR, m, w)에 AI가 읽은 글자가 있는지 본다.
+def is_logo_letter(letters: str | None, key: str) -> bool:
+    if not letters:
+        return False
+    for letter in letters.split(","):
+        if make_key(letter) == key:
+            return True
+    return False
+
+
+# 사진 두 장 중 하나는 로고 글자(식약처 닮은 글자 목록에 있음), 다른 하나는 반대 면 글자와 맞는지 본다.
+def has_logo_letter(pill: Pill, typed: str, second_typed: str) -> bool:
+    first = make_key(typed)
+    second = make_key(second_typed)
+    if not first or not second:
+        return False
+
+    front = make_key(pill.print_front or "")
+    back = make_key(pill.print_back or "")
+
+    if front == LOGO_WORD:
+        letters = pill.mark_code_front_anal
+        other = back
+    elif back == LOGO_WORD:
+        letters = pill.mark_code_back_anal
+        other = front
+    else:
+        return False
+
+    if is_logo_letter(letters=letters, key=first) and other == second:
+        return True
+    if is_logo_letter(letters=letters, key=second) and other == first:
+        return True
+    return False
+
+
 # 식약처는 한 면 글자를 한 칸에 붙여 저장해서(`Wal C49`) AI가 나눠 적은 두 글자를 붙여 비교한다.
 def has_joined_imprint(pill: Pill, typed: str, second_typed: str) -> bool:
     first = make_key(typed)
@@ -177,14 +213,17 @@ def search_pills(
     # 정렬한 뒤에 잘라야 정확한 약이 잘려나가는걸 방지할 수 있다.
     ranked = sorted(
         pills,
-        key=lambda pill: score_pill(
-            pill=pill,
-            typed=typed,
-            second_typed=second_typed,
-            color=color,
-            second_color=second_color,
-            shape=shape,
-            second_shape=second_shape,
+        key=lambda pill: (
+            score_pill(
+                pill=pill,
+                typed=typed,
+                second_typed=second_typed,
+                color=color,
+                second_color=second_color,
+                shape=shape,
+                second_shape=second_shape,
+            ),
+            has_logo_letter(pill=pill, typed=typed, second_typed=second_typed),
         ),
         reverse=True,
     )

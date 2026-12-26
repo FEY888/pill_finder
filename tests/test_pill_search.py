@@ -443,6 +443,89 @@ def test_joined_win_logo(memory_engine):
     assert pills[0].item_seq == "2"
 
 
+# 마크 + 1 약은 로고 모양이 달라도 모두 로고 동일한 점수를 받아 동점이 된다
+# => AI가 읽은 로고 글자를 식약처의 닮은 글자 목록에 있는 약이 높은 순위로 오게 한다.
+def test_logo_letter_first(memory_engine):
+    with Session(memory_engine) as session:
+        session.add(
+            Pill(
+                item_seq="1",
+                print_front="마크",
+                print_back="1",
+                mark_code_front_anal="CG",
+            )
+        )
+        session.add(
+            Pill(
+                item_seq="2",
+                print_front="마크",
+                print_back="1",
+                mark_code_front_anal="mR,m,w",
+            )
+        )
+        session.commit()
+
+        pills = search_pills(session=session, imprint="w", second_imprint="1")
+
+    assert pills[0].item_seq == "2"
+
+
+# 로고 닮은 글자는 확실하지 않은 단서라 동점일 때만 쓴다. 단서가 다 맞는 경우가 로고 닮은 글자 일 때보다 점수가 더 높아 우선순위가 되어야 한다.
+def test_logo_letter_tie_only(memory_engine):
+    with Session(memory_engine) as session:
+        session.add(
+            Pill(
+                item_seq="1",
+                print_front="마크",
+                print_back="1",
+                color_class1="하양",
+                mark_code_front_anal="mR,m,w",
+            )
+        )
+        session.add(
+            Pill(
+                item_seq="2",
+                print_front="마크",
+                print_back="1",
+                color_class1="분홍",
+                mark_code_front_anal="CG",
+            )
+        )
+        session.commit()
+
+        pills = search_pills(
+            session=session, imprint="w", second_imprint="1", color="분홍"
+        )
+
+    assert pills[0].item_seq == "2"
+
+
+# 로고가 뒷면인 약도 있고, 약사가 숫자 면을 먼저 찍고 로고 면을 나중에 찍을 수 있어서 로고 글자가 나중에 찍은 사진과 뒷면에 있어도 위로 와야 한다.
+def test_logo_letter_back(memory_engine):
+    with Session(memory_engine) as session:
+        session.add(
+            Pill(
+                item_seq="1",
+                print_front="1",
+                print_back="마크",
+                mark_code_back_anal="CG",
+            )
+        )
+        session.add(
+            Pill(
+                item_seq="2",
+                print_front="1",
+                print_back="마크",
+                mark_code_back_anal="mR,m,w",
+            )
+        )
+        session.commit()
+
+        pills = search_pills(session=session, imprint="1", second_imprint="w")
+
+    assert pills[0].item_seq == "2"
+
+
 # 명도파25 같이 십자 분할선 칸에 대각선으로 찍힌 글자(L, 1)는 읽는 순서가 정해져 있지 않았다.
 # => 약사가 1 L 이런 식으로 타이핑해도 식약처가 저장한 L1 순서로 저장한 약을 찾아야 한다.
 def test_spaced_swapped(memory_engine):
