@@ -119,9 +119,7 @@ def has_logo_letter(pill: Pill, typed: str, second_typed: str) -> bool:
 
     if is_logo_letter(letters=letters, key=first) and other == second:
         return True
-    if is_logo_letter(letters=letters, key=second) and other == first:
-        return True
-    return False
+    return is_logo_letter(letters=letters, key=second) and other == first
 
 
 # 식약처는 한 면 글자를 한 칸에 붙여 저장해서(`Wal C49`) AI가 나눠 적은 두 글자를 붙여 비교한다.
