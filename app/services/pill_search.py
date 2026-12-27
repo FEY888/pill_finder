@@ -194,6 +194,32 @@ def find_pills(session: Session, keys: list) -> list[Pill]:
     return list(session.exec(statement).all())
 
 
+# 로고 면을 AI가 읽었을 때 그 글자가 식약처 로고 닮은 글자 목록에 있는 마크 약을 찾는다.
+def find_logo_pills(session: Session, key: str) -> list[Pill]:
+    statement = (
+        select(Pill)
+        .where(
+            or_(
+                func.upper(Pill.mark_code_front_anal).contains(key),
+                func.upper(Pill.mark_code_back_anal).contains(key),
+            )
+        )
+        .order_by(Pill.id)
+    )
+    results = []
+    for pill in session.exec(statement).all():
+        front_is_logo = make_key(pill.print_front or "") == LOGO_WORD
+        back_is_logo = make_key(pill.print_back or "") == LOGO_WORD
+        if (
+            front_is_logo
+            and is_logo_letter(letters=pill.mark_code_front_anal, key=key)
+            or back_is_logo
+            and is_logo_letter(letters=pill.mark_code_back_anal, key=key)
+        ):
+            results.append(pill)
+    return results
+
+
 def search_pills(
     session: Session,
     imprint: str,
@@ -227,6 +253,15 @@ def search_pills(
         return []
 
     pills = find_pills(session=session, keys=keys)
+
+    # 식약처 로고 닮은 글자 목록에 있는 마크 약 찾기
+    for text in [typed, second_typed]:
+        key = make_key(text)
+        if not key:
+            continue
+        for pill in find_logo_pills(session=session, key=key):
+            if pill not in pills:
+                pills.append(pill)
 
     # 일치하는 약을 못 찾았을 때
     if not pills:

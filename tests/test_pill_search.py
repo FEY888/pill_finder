@@ -593,3 +593,89 @@ def test_similar_lowercase(memory_engine):
         pills = search_pills(session=session, imprint="codex")
 
     assert [pill.item_seq for pill in pills] == ["1"]
+
+
+# 로고 면만 찍으면 AI는 로고를 글자로 읽는다. 식약처가 적어 둔 로고 닮은 글자 목록에 그 글자가 있으면 후보에 넣어야 한다.
+def test_logo_letter_only(memory_engine):
+    with Session(memory_engine) as session:
+        session.add(
+            Pill(
+                item_seq="1",
+                print_front="마크",
+                print_back="1",
+                mark_code_front_anal="mR,m,w",
+            )
+        )
+        session.commit()
+
+        pills = search_pills(session=session, imprint="w")
+
+    assert [pill.item_seq for pill in pills] == ["1"]
+
+
+# 예를들어 N으로 약 찾았을 때 닮은 로고 글자 목록에 dN이 안에 N이 있다고 찾으면 이상한 약이 나온다.
+def test_logo_letter_part(memory_engine):
+    with Session(memory_engine) as session:
+        session.add(
+            Pill(
+                item_seq="1",
+                print_front="마크",
+                print_back="1",
+                mark_code_front_anal="dN,m,w",
+            )
+        )
+        session.commit()
+
+        pills = search_pills(session=session, imprint="N")
+
+    assert pills == []
+
+
+# 로고 글자로 찾은 약은 점수를 더 받지 않는다. 각인이 진짜 W인 약이 로고 약보다 우선 순위로 와야 한다.
+def test_letter_over_logo(memory_engine):
+    with Session(memory_engine) as session:
+        session.add(
+            Pill(item_seq="1", print_front="마크", mark_code_front_anal="mR,m,w")
+        )
+        session.add(Pill(item_seq="2", print_front="W"))
+        session.commit()
+
+        pills = search_pills(session=session, imprint="W")
+
+    assert [pill.item_seq for pill in pills] == ["2", "1"]
+
+
+# 약사가 빈 면을 먼저 찍고 로고 면을 나중에 찍는 경우 나중에 찍은 사진의 로고에도 닮은 로고 글자 목록안에서 찾도록 한다.
+def test_logo_letter_second(memory_engine):
+    with Session(memory_engine) as session:
+        session.add(
+            Pill(
+                item_seq="1",
+                print_front="1",
+                print_back="마크",
+                mark_code_back_anal="mR,m,w",
+            )
+        )
+        session.commit()
+
+        pills = search_pills(session=session, imprint="", second_imprint="w")
+
+    assert [pill.item_seq for pill in pills] == ["1"]
+
+
+# 사진 두 장이면 같은 약이 글자(1)로도 로고 글자(w)로도 찾아진다. 후보 카드가 두 번 나오면 안 된다.
+def test_logo_no_duplicate(memory_engine):
+    with Session(memory_engine) as session:
+        session.add(
+            Pill(
+                item_seq="1",
+                print_front="마크",
+                print_back="1",
+                mark_code_front_anal="mR,m,w",
+            )
+        )
+        session.commit()
+
+        pills = search_pills(session=session, imprint="1", second_imprint="w")
+
+    assert [pill.item_seq for pill in pills] == ["1"]
