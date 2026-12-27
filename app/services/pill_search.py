@@ -3,6 +3,7 @@ from sqlmodel import Session, func, or_, select
 from app.models import Pill
 
 LOGO_WORD = "마크"
+SIMILAR_LETTERS = [("C", "G"), ("1", "7"), ("R", "1"), ("P", "F"), ("O", "0")]
 MAX_CANDIDATES = 10
 SPLIT_LINE_WORD = "분할선"
 DOT = "."
@@ -25,6 +26,19 @@ def clean_column(column):
 # 같은 약인지 비교 할 때 점과 대소문자를 무시한다. (D.W와 dw를 같게)
 def make_key(text: str) -> str:
     return clean_text(text).replace(DOT, "").upper()
+
+
+# 각인에서 헷갈리는 글자 하나만 짝으로 바꾼 글자들을 만든다(CODEX → GODEX, C0DEX)
+def similar_keys(key: str) -> list[str]:
+    results = []
+    for index, letter in enumerate(key):
+        for first, second in SIMILAR_LETTERS:
+            if letter == first:
+                results.append(key[:index] + second + key[index + 1 :])
+            elif letter == second:
+                results.append(key[:index] + first + key[index + 1 :])
+
+    return results
 
 
 # 약사가 입력한 각인이랑 실제 약의 각인이랑 같은지 다른지 확인
@@ -165,6 +179,21 @@ def score_pill(
     return score
 
 
+# 검색어 목록(분할선·공백·점·마크를 지운 각인) 중 하나라도 약의 앞면이나 뒷면과 같으면 찾는다.
+def find_pills(session: Session, keys: list) -> list[Pill]:
+    statement = (
+        select(Pill)
+        .where(
+            or_(
+                clean_column(Pill.print_front).in_(keys),
+                clean_column(Pill.print_back).in_(keys),
+            )
+        )
+        .order_by(Pill.id)
+    )
+    return list(session.exec(statement).all())
+
+
 def search_pills(
     session: Session,
     imprint: str,
@@ -197,17 +226,17 @@ def search_pills(
     if not keys:
         return []
 
-    statement = (
-        select(Pill)
-        .where(
-            or_(
-                clean_column(Pill.print_front).in_(keys),
-                clean_column(Pill.print_back).in_(keys),
-            )
-        )
-        .order_by(Pill.id)
-    )
-    pills = session.exec(statement).all()
+    pills = find_pills(session=session, keys=keys)
+
+    # 일치하는 약을 못 찾았을 때
+    if not pills:
+        changed_keys = []
+        for text in texts:
+            key = make_key(text).replace(LOGO_WORD, "")
+            changed_keys += similar_keys(key=key)
+
+        pills = find_pills(session=session, keys=changed_keys)
+
     # 정렬한 뒤에 잘라야 정확한 약이 잘려나가는걸 방지할 수 있다.
     ranked = sorted(
         pills,

@@ -2,7 +2,7 @@ import pytest
 from sqlmodel import Session, SQLModel, create_engine
 
 from app.models import Pill
-from app.services.pill_search import has_both_imprints, search_pills
+from app.services.pill_search import has_both_imprints, search_pills, similar_keys
 
 
 @pytest.fixture
@@ -548,3 +548,48 @@ def test_unspaced_not_swapped(memory_engine):
         pills = search_pills(session=session, imprint="1L")
 
     assert pills == []
+
+
+# 캡슐에서 AI가 고덱스 캡슐 GODEX의 G를 C로 읽어서 DB에 CODEX가 없어 일치하는 약이 0개가 나왔다.
+# => 일치하는 약이 0개면 글자를 하나 바꿔서 정답이 최대한 후보에서 빠지지 않게 한다.
+def test_similar_letter(memory_engine):
+    with Session(memory_engine) as session:
+        session.add(Pill(item_seq="1", print_front="GODEX마크"))
+        session.commit()
+
+        pills = search_pills(session=session, imprint="CODEX")
+
+    assert [pill.item_seq for pill in pills] == ["1"]
+
+
+# 헷갈리는 글자를 한번에 하나씩만 짝으로 바꾼다
+def test_similar_keys():
+    assert similar_keys(key="CODEX") == ["GODEX", "C0DEX"]
+
+
+# 짝은 양쪽으로 바뀔 수 있어야 한다.(G -> C, C -> G)
+def test_similar_keys_back():
+    assert similar_keys(key="GODEX") == ["CODEX", "G0DEX"]
+
+
+# 읽은 글자 그대로인 약이 진짜 있을 땐 글자를 바꿔 찾지 않는다.
+def test_exact_no_similar(memory_engine):
+    with Session(memory_engine) as session:
+        session.add(Pill(item_seq="1", print_front="GODEX"))
+        session.add(Pill(item_seq="2", print_front="CODEX"))
+        session.commit()
+
+        pills = search_pills(session=session, imprint="CODEX")
+
+    assert [pill.item_seq for pill in pills] == ["2"]
+
+
+# AI는 소문자로 읽는 경우도 있을 수 있어서 짝 표는 다 대문자라 대문자로 맞춘 뒤 바꿔야 찾을 수 있다.
+def test_similar_lowercase(memory_engine):
+    with Session(memory_engine) as session:
+        session.add(Pill(item_seq="1", print_front="GODEX"))
+        session.commit()
+
+        pills = search_pills(session=session, imprint="codex")
+
+    assert [pill.item_seq for pill in pills] == ["1"]
