@@ -502,6 +502,52 @@
         box-shadow: 0 8px 24px rgb(28 58 146 / 0.22);
         color: #fff;
       }
+      /* 후보를 보려고 내리면 머리 칸을 사진 한 줄로 줄인다(버튼·색 칩·안내는 접고, 사진과 각인만 남긴다).
+         위로 올리면 다시 펼쳐진다. 크기만 바꿔서 부드럽게 움직인다. */
+      .mine {
+        transition: padding 0.25s ease;
+      }
+      .read-row,
+      .mine .fix-open,
+      .mine-photos .figcaption small,
+      .read-chips {
+        max-height: 80px;
+        overflow: hidden;
+        transition:
+          max-height 0.25s ease,
+          min-height 0.25s ease,
+          padding 0.25s ease,
+          margin 0.25s ease,
+          opacity 0.2s ease;
+      }
+      .mine.is-compact {
+        padding-top: 8px;
+        padding-bottom: 10px;
+      }
+      .mine.is-compact .mine-main {
+        margin-top: 0;
+        row-gap: 0;
+      }
+      .mine.is-compact .read-row,
+      .mine.is-compact .fix-open,
+      .mine.is-compact .mine-photos .figcaption small,
+      .mine.is-compact .read-chips {
+        max-height: 0;
+        min-height: 0;
+        margin: 0;
+        padding-block: 0;
+        opacity: 0;
+        visibility: hidden; /* 접힌 버튼에 Tab이 가지 않게 */
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .mine,
+        .read-row,
+        .mine .fix-open,
+        .mine-photos .figcaption small,
+        .read-chips {
+          transition: none;
+        }
+      }
       .read-row {
         display: flex;
         align-items: center;
@@ -663,6 +709,55 @@
       .read-buttons {
         display: flex;
         gap: 8px;
+      }
+      /* 좁은 폰에서 "확정 내역", "새로 찾기", "후보 10개"가 두 줄로 꺾이지 않게 한다 */
+      .result-count,
+      .top-button {
+        white-space: nowrap;
+      }
+      /* 자리가 모자라면 버튼 대신 "후보 N개"가 줄어든다(병원 로고가 붙는 화면 대비) */
+      .result-count {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .read-buttons {
+        flex: none;
+      }
+      @media (max-width: 400px) {
+        .top-button {
+          padding: 0 12px 0 10px;
+          font-size: 0.875rem;
+        }
+      }
+      /* 사진이 두 장이면 위아래로 쌓지 않고 나란히 두고, "찾는 약이 없나요?"는 그 아래 한 줄로 둔다.
+         그래야 머리 칸이 낮아져 후보가 화면에 더 보인다. 사진을 눌러 크게 볼 때는 원래 모양을 쓴다. */
+      .mine:not(.is-zoomed) .mine-main:has(.figure + .figure) {
+        flex-wrap: wrap;
+      }
+      .mine:not(.is-zoomed, .is-compact) .mine-main:has(.figure + .figure) {
+        gap: 10px;
+      }
+      .mine:not(.is-zoomed) .mine-main:has(.figure + .figure) .mine-photos {
+        flex-basis: 100%;
+        grid-auto-flow: column;
+        grid-auto-columns: 1fr;
+      }
+      .mine:not(.is-zoomed) .mine-main:has(.figure + .figure) .figure {
+        gap: 8px;
+      }
+      .mine:not(.is-zoomed) .mine-main:has(.figure + .figure) img {
+        width: 52px;
+        height: 52px;
+        border-radius: 12px;
+      }
+      .mine:not(.is-zoomed) .mine-main:has(.figure + .figure) .figcaption b {
+        font-size: 1rem;
+      }
+      .mine:not(.is-zoomed, .is-compact) .mine-main:has(.figure + .figure) .fix-open {
+        flex: 1;
+        max-width: none;
+        min-height: 40px;
       }
       /* 결과 화면 위 버튼: 내역(테두리)과 새로 찾기(채운 파랑)를 모양으로도 구분한다 */
       .top-button {
@@ -838,7 +933,7 @@
         max-width: 520px;
         min-height: 100%;
         margin: 0 auto;
-        padding: 0 20px calc(20px + env(safe-area-inset-bottom));
+        padding: 0 20px;
       }
       /* 자르기 화면도 다른 화면처럼 파란 머리 + 하늘색 판 + 라벨 표 */
       .crop-head {
@@ -867,7 +962,8 @@
       }
       .stage {
         position: relative;
-        width: min(100%, 52vh);
+        width: min(100%, 44vh);
+        width: min(100%, 44dvh); /* 폰 주소창을 뺀 실제 높이 기준. 버튼까지 한 화면에 들어오게 */
         aspect-ratio: 1;
         margin: 0 auto;
         border-radius: 10px;
@@ -917,12 +1013,17 @@
       .crop-table dd {
         font-size: 0.9375rem;
       }
+      /* 사진 칸은 끌면 크기·위치가 바뀌어서 스크롤하기 어렵다. 버튼을 화면 아래에 붙여 스크롤 없이 누르게 한다. */
       .crop-buttons {
+        position: sticky;
+        bottom: 0;
         display: grid;
         grid-template-columns: 1fr 2fr;
         gap: 10px;
-        margin-top: auto;
-        padding-top: 20px;
+        margin: auto -20px 0;
+        padding: 12px 20px calc(12px + env(safe-area-inset-bottom));
+        background: #fff;
+        box-shadow: 0 -8px 16px -12px rgb(27 33 48 / 0.35);
       }
       .crop-buttons button {
         min-height: 58px;
@@ -1009,6 +1110,14 @@
       .is-top.is-zoomed .compare {
         grid-template-columns: 1fr;
       }
+      /* 사진 두 장: 위에 내 사진 두 면을 나란히, 아래에 두 면이 함께 찍힌 식약처 사진을 넓게 */
+      .compare.has-two .mfds {
+        grid-column: 1 / -1;
+      }
+      .compare.has-two .mfds img,
+      .compare.has-two .no-image {
+        height: 120px;
+      }
       .compare figure {
         margin: 0;
         min-width: 0;
@@ -1051,18 +1160,19 @@
         background: none;
       }
       /* 돋보기 표시: 눌러서 크게 볼 수 있다는 것을 알린다 */
+      /* 사진 전체가 누르는 자리라서 표시는 작게 구석에만 둔다(약을 가리지 않게) */
       .zoom-photo::after {
         content: "";
         position: absolute;
-        right: 6px;
-        bottom: 6px;
-        width: 44px;
-        height: 44px;
+        right: 4px;
+        bottom: 4px;
+        width: 26px;
+        height: 26px;
         border-radius: 50%;
         background:
           url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round'><circle cx='11' cy='11' r='6'/><path d='M20 20l-4.5-4.5M11 8v6M8 11h6'/></svg>")
-            center / 20px no-repeat,
-          rgb(20 28 51 / 0.6);
+            center / 14px no-repeat,
+          rgb(20 28 51 / 0.45);
       }
       /* 라벨 머리: 약 이름 아래 굵은 선으로 표의 시작을 알린다 */
       .best-title {
@@ -1166,6 +1276,49 @@
       }
       .fact-summary.is-near {
         color: #8f5600;
+      }
+      /* 1위 카드를 폰 한 화면에 담는다: 사진 높이, 줄 간격, 글자 크기를 한 단계씩 줄인다.
+         (폰 글자 크기 설정이 크면 rem이 같이 커져서, 여백은 줄여도 글자는 너무 작게 하지 않는다) */
+      .is-top .compare {
+        padding: 10px;
+      }
+      .is-top .compare img,
+      .is-top .compare .no-image {
+        height: 112px;
+      }
+      .is-top .compare figcaption {
+        margin-top: 4px;
+        font-size: 0.75rem;
+      }
+      .is-top .best-title {
+        padding: 10px 14px 8px;
+      }
+      .is-top .best-title h3 {
+        font-size: 1.0625rem;
+        line-height: 1.3;
+      }
+      .is-top .row-ingredient,
+      .is-top .row-maker {
+        font-size: 0.8125rem;
+        line-height: 1.35;
+      }
+      .is-top .fact-summary {
+        margin-top: 4px;
+        font-size: 0.875rem;
+      }
+      .is-top .label-table > div {
+        grid-template-columns: 52px 1fr auto;
+        padding: 6px 14px;
+      }
+      .is-top .label-table strong,
+      .is-top .label-table .edi-value {
+        font-size: 1rem;
+      }
+      .is-top .label-table .imprint-value {
+        font-size: 1.3125rem;
+      }
+      .is-top .label-table .state {
+        font-size: 0.8125rem;
       }
       /* 일치는 초록, 다름은 회색. 다름을 빨갛게 하면 AI가 잘못 읽은 값 때문에 정답 약을 의심하게 된다 */
       .chips {
@@ -1967,6 +2120,9 @@
       const confirmButton = document.querySelector("#confirm");
       const pickBar = document.querySelector("#pick-bar");
       const mineBar = document.querySelector("#mine-bar");
+      // 줄이는 지점과 펼치는 지점을 떨어뜨려 둔다. 같으면 칸 높이가 바뀌면서 스크롤 위치도 바뀌어 깜빡인다.
+      const COMPACT_AT = 200;
+      const EXPAND_AT = 20;
       const PICKED_SECONDS = 2.5;
       let pickedTimer = 0;
       const pickInfo = document.querySelector("#pick-info");
@@ -2238,6 +2394,23 @@
         parent.append(chips);
       }
 
+      // 1위 카드의 내 사진 한 장. 누르면 카드 안 사진이 모두 크게 펼쳐진다.
+      function makeMyPhoto(card, input, caption) {
+        const figure = document.createElement("figure");
+        const zoom = document.createElement("button");
+        zoom.type = "button";
+        zoom.className = "zoom-photo";
+        zoom.setAttribute("aria-label", `${caption} 크게 보기`);
+        const image = document.createElement("img");
+        image.src = input.closest(".slot").querySelector("img").src;
+        image.alt = caption;
+        zoom.append(image);
+        zoom.addEventListener("click", () => card.classList.toggle("is-zoomed"));
+        figure.append(zoom);
+        addText(figure, "figcaption", caption);
+        return figure;
+      }
+
       // 1위 카드: 내 사진과 식약처 사진을 나란히, 각인을 크게, 카드 안에서 바로 확정한다.
       function makeTopCard(pill) {
         const card = document.createElement("li");
@@ -2246,18 +2419,11 @@
 
         const compare = document.createElement("div");
         compare.className = "compare";
-        const mine = document.createElement("figure");
-        const zoom = document.createElement("button");
-        zoom.type = "button";
-        zoom.className = "zoom-photo";
-        zoom.setAttribute("aria-label", "내 사진 크게 보기");
-        const myImage = document.createElement("img");
-        myImage.src = firstInput.closest(".slot").querySelector("img").src;
-        myImage.alt = "내가 찍은 사진";
-        zoom.append(myImage);
-        zoom.addEventListener("click", () => card.classList.toggle("is-zoomed"));
-        mine.append(zoom);
-        addText(mine, "figcaption", "내 사진");
+        // 반대쪽 면도 찍었으면 두 장 다 보여 줘야 식약처 사진의 두 면과 같이 비교할 수 있다.
+        const isTwo = photos.has(secondInput);
+        compare.classList.toggle("has-two", isTwo);
+        const mine = [makeMyPhoto(card, firstInput, isTwo ? "내 사진 한쪽 면" : "내 사진")];
+        if (isTwo) mine.push(makeMyPhoto(card, secondInput, "내 사진 반대쪽 면"));
         const mfds = document.createElement("figure");
         mfds.className = "mfds";
         if (pill.item_image) {
@@ -2269,7 +2435,7 @@
           addText(mfds, "div", "식약처 사진 없음", "no-image");
         }
         addText(mfds, "figcaption", "식약처 사진");
-        compare.append(mine, mfds);
+        compare.append(...mine, mfds);
         card.append(compare);
 
         const title = document.createElement("div");
@@ -2613,7 +2779,7 @@
         pick.isDone = false;
         pick.saved = null;
         clearTimeout(pickedTimer);
-        mineBar.classList.remove("is-zoomed");
+        mineBar.classList.remove("is-zoomed", "is-compact");
         pickBar.hidden = false;
         pickedBar.hidden = true;
         confirmButton.hidden = false;
@@ -2959,7 +3125,9 @@
         removePhoto(firstInput);
         removePhoto(secondInput);
         if (history.state?.screen === "result") {
-          history.back(); // 결과 화면 기록을 지우고 첫 화면으로 (popstate가 화면을 바꾼다)
+          // 후보 카드를 펼쳤으면 "펼침" 기록이 하나 더 쌓여 있어서, 한 칸만 돌아가면 카드만 접힌다.
+          // 펼침 기록까지 한 번에 건너뛰어 첫 화면으로 간다(popstate가 화면을 바꾼다).
+          history.go(history.state.isPicked ? -2 : -1);
         } else {
           showScreen(false);
         }
@@ -3077,7 +3245,18 @@
       // 내 사진을 누르면 크게, 다시 누르면 작게
       document.querySelector("#mine").addEventListener("click", () => {
         mineBar.classList.toggle("is-zoomed");
+        mineBar.classList.remove("is-compact");
       });
+      window.addEventListener(
+        "scroll",
+        () => {
+          // 결과 화면이 아니거나 사진을 크게 보는 중이면 그대로 둔다.
+          if (result.hidden || mineBar.classList.contains("is-zoomed")) return;
+          if (window.scrollY > COMPACT_AT) mineBar.classList.add("is-compact");
+          else if (window.scrollY < EXPAND_AT) mineBar.classList.remove("is-compact");
+        },
+        { passive: true },
+      );
 
       form.addEventListener("submit", async (event) => {
         event.preventDefault();
