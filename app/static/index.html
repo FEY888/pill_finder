@@ -594,6 +594,34 @@
         width: 100%;
         height: clamp(150px, 30vh, 260px);
       }
+      .flip {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin: 14px 0 4px;
+        padding: 14px 14px 14px 16px;
+        border-radius: 16px;
+        background: var(--blue-soft);
+      }
+      .flip p {
+        flex: 1;
+        min-width: 0;
+        color: var(--ink);
+        font-size: 0.9375rem;
+        line-height: 1.45;
+      }
+      .flip button {
+        flex: none;
+        min-height: 44px;
+        padding: 0 14px;
+        border-radius: 12px;
+        background: var(--blue);
+        color: #fff;
+        font-weight: 700;
+      }
+      .flip button:disabled {
+        opacity: 0.6;
+      }
       .fix-open {
         flex: none;
         max-width: 112px;
@@ -1815,6 +1843,11 @@
         <div class="found">
           <h2 id="title" tabindex="-1"></h2>
           <p id="advice"></p>
+          <!-- 사진 한 장으로는 약을 가려낼 수 없을 때만 보인다(로고·짧은 각인, 0개) -->
+          <div class="flip" id="flip" hidden>
+            <p id="flip-text"></p>
+            <button type="button" id="flip-button">반대쪽 면 찍기</button>
+          </div>
           <ol class="candidates" id="candidates"></ol>
           <button class="more" id="more" type="button" hidden></button>
         </div>
@@ -1914,6 +1947,12 @@
       const result = document.querySelector("#result");
       const title = document.querySelector("#title");
       const advice = document.querySelector("#advice");
+      const flip = document.querySelector("#flip");
+      const flipText = document.querySelector("#flip-text");
+      const flipButton = document.querySelector("#flip-button");
+      // 각인이 이 글자 수 이하면(C1, 1, 로고) 같은 각인인 약이 많아서 반대쪽 면이 있어야 가려낼 수 있다.
+      const SHORT_IMPRINT = 2;
+      const FLIP_TEXT = "로고나 짧은 각인은 반대쪽 면이 있어야 약을 가려낼 수 있어요.";
       const list = document.querySelector("#candidates");
       const cropDialog = document.querySelector("#crop");
       const stage = document.querySelector("#stage");
@@ -1958,6 +1997,11 @@
       function showError(text) {
         message.textContent = text;
         message.hidden = !text;
+        // 결과 화면에서 반대쪽 면을 찍어 다시 찾다 실패하면 첫 화면 문구는 안 보여서 안내 칸에 띄운다.
+        if (text && !result.hidden) {
+          flipText.textContent = text;
+          flip.hidden = false;
+        }
       }
 
       function showPhoto(input) {
@@ -2070,6 +2114,8 @@
         }
         photos.set(crop.input, photo);
         showPhoto(crop.input);
+        // 결과 화면의 "반대쪽 면 찍기"로 찍은 사진이면 두 장으로 바로 다시 찾는다.
+        if (crop.input === secondInput && !result.hidden) form.requestSubmit();
       }
 
       // 사진 밑에 그 사진에서 AI가 읽은 값을 붙여서, 어느 사진을 잘못 읽었는지 바로 보이게 한다.
@@ -2550,6 +2596,17 @@
         }
       }
 
+      // 사진이 한 장인데 못 찾았거나, 읽은 각인이 짧아서 같은 각인인 약이 많을 때 반대쪽 면을 권한다.
+      function needsFlip(data) {
+        if (pick.photoCount !== 1) return false;
+        if (data.candidates.length === 0) return true;
+        const read = [data.features.imprint_front, data.features.imprint_back]
+          .filter(Boolean)
+          .join("")
+          .replace(/\s/g, "");
+        return read.length <= SHORT_IMPRINT;
+      }
+
       function showResult(data) {
         pick.identified = data;
         pick.searched = getAiValues(data);
@@ -2566,8 +2623,13 @@
         // 못 찾았으면 고치는 칸을 바로 열어 둔다.
         fixBox.open = data.candidates.length === 0;
         showCandidates(data.candidates, false);
+        flipText.textContent = FLIP_TEXT;
+        flip.hidden = !needsFlip(data);
+        // 결과 화면에서 반대쪽 면을 더 찍어 다시 찾은 거면 기록을 쌓지 않는다(뒤로 한 번이면 첫 화면).
+        const isAgain = history.state?.screen === "result";
         showScreen(true);
-        history.pushState({ screen: "result" }, "");
+        if (isAgain) history.replaceState({ screen: "result" }, "");
+        else history.pushState({ screen: "result" }, "");
         title.focus({ preventScroll: true });
       }
 
@@ -2800,6 +2862,8 @@
       }
 
       function setBusy(isBusy) {
+        flipButton.disabled = isBusy;
+        flipButton.textContent = isBusy ? "사진을 읽고 있어요" : "반대쪽 면 찍기";
         form.classList.toggle("busy", isBusy);
         findButton.disabled = isBusy;
         findButton.textContent = isBusy ? "사진을 읽고 있어요" : getFindText();
@@ -2817,6 +2881,7 @@
       firstInput.addEventListener("change", () => openCrop(firstInput));
       secondInput.addEventListener("change", () => openCrop(secondInput));
       removeButton.addEventListener("click", () => removePhoto(secondInput));
+      flipButton.addEventListener("click", () => secondInput.click());
       undoButton.addEventListener("click", undoPick);
       confirmButton.addEventListener("click", () => {
         if (pick.chosen) confirmPill(pick.chosen.pill, pick.chosen.rank, confirmButton);
