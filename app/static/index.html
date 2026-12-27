@@ -6,11 +6,17 @@
       name="viewport"
       content="width=device-width, initial-scale=1, viewport-fit=cover"
     />
-    <meta name="theme-color" content="#ffffff" />
+    <meta name="theme-color" content="#2b51bd" />
     <meta name="color-scheme" content="only light" />
-    <meta name="apple-mobile-web-app-title" content="지참약 찾기" />
+    <meta name="apple-mobile-web-app-title" content="너누구약" />
     <meta name="mobile-web-app-capable" content="yes" />
-    <title>지참약 찾기</title>
+    <title>너 누구약?</title>
+    <!-- 탭 아이콘은 SVG(어느 크기든 선명), 홈 화면 아이콘은 폰이 PNG만 받아서 따로 둔다 -->
+    <link rel="icon" href="/static/icon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/static/icon-192.png" type="image/png" sizes="192x192" />
+    <link rel="apple-touch-icon" href="/static/apple-touch-icon.png" sizes="180x180" />
+    <!-- 병원 표시: 저장소에 올리지 않는 파일(.gitignore). 없으면 404로 넘어가고 앱 기본 디자인으로 보인다. -->
+    <link rel="stylesheet" href="/static/hospital/hospital.css" />
     <link
       rel="stylesheet"
       href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css"
@@ -45,8 +51,9 @@
         letter-spacing: -0.015em;
         word-break: keep-all;
       }
+      /* 결과·내역 화면 바탕: 식약처 사진 판(하늘색)에 맞춘 옅은 파랑 */
       body.has-result {
-        background: var(--page);
+        background: #eef3fb;
       }
       h1,
       h2,
@@ -66,6 +73,10 @@
         outline: 3px solid var(--blue);
         outline-offset: 3px;
       }
+      .hero button:focus-visible,
+      .mine button:focus-visible {
+        outline-color: #fff;
+      }
       [hidden] {
         display: none !important;
       }
@@ -75,47 +86,161 @@
         margin: 0 auto;
       }
 
-      /* 찍는 화면 */
+      /* 찍는 화면: 위는 파란 머리(제목), 아래는 흰 판(할 일) */
       .shoot {
-        padding: 16px 20px 150px;
-        background: var(--page);
+        padding-bottom: 150px;
+        background: #fff;
         min-height: 100vh;
         box-sizing: border-box;
+      }
+      .hero {
+        position: relative;
+        min-height: 300px;
+        padding: 16px 20px 64px;
+        background: radial-gradient(120% 80% at 85% 0%, #3a63e0 0%, var(--blue) 45%, #1c3a92 100%);
+        color: #fff;
+        overflow: hidden;
       }
       .top {
         display: flex;
         align-items: center;
         justify-content: space-between;
       }
+      /* 로고: 말풍선 속 캡슐(약이 말을 거는 모양) + 이름. 그림은 꾸밈이라 화면 읽기 프로그램은 글자만 읽는다 */
       .brand {
-        font-size: 1.0625rem;
-        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.32em;
+        font-size: 1.1875rem;
+        font-weight: 800;
+        letter-spacing: -0.04em;
+        white-space: nowrap;
+      }
+      .brand svg {
+        flex: none;
+        width: auto;
+        height: 1.15em;
+      }
+      .brand em {
+        font-style: normal;
+        color: #c9ccff;
       }
       h1 {
-        margin-top: 14px;
+        position: relative;
+        z-index: 1;
+        margin-top: 22px;
         font-size: 1.875rem;
-        line-height: 1.32;
-        font-weight: 700;
+        line-height: 1.3;
+        font-weight: 800;
         letter-spacing: -0.035em;
       }
+      .lead {
+        position: relative;
+        z-index: 1;
+        margin-top: 8px;
+        color: rgb(255 255 255 / 0.8);
+      }
+      /* 꾸밈용 3D 알약. 그림 파일 없이 CSS로만 그려서 폰에서도 선명하다 */
+      .hero-tablet {
+        position: absolute;
+        right: 28px;
+        bottom: 44px;
+        width: 108px;
+        height: 108px;
+        border-radius: 50%;
+        background: radial-gradient(circle at 34% 28%, #fff 0%, #f2f4fb 38%, #cfd6ea 78%, #aab4d4 100%);
+        box-shadow:
+          0 22px 34px rgb(8 20 70 / 0.45),
+          inset 0 -8px 14px rgb(60 80 150 / 0.25);
+        transform: rotate(-14deg);
+        display: grid;
+        place-items: center;
+      }
+      .hero-tablet::after {
+        content: "";
+        width: 72%;
+        height: 4px;
+        border-radius: 2px;
+        background: linear-gradient(#b7c0db, #eef1f8);
+      }
+      .hero-capsule {
+        position: absolute;
+        right: 104px;
+        bottom: 50px;
+        width: 96px;
+        height: 38px;
+        border-radius: 19px;
+        transform: rotate(28deg);
+        background: linear-gradient(90deg, #7e84e6 0 50%, #fff 50% 100%);
+        box-shadow:
+          0 16px 24px rgb(8 20 70 / 0.4),
+          inset 0 8px 8px rgb(255 255 255 / 0.45),
+          inset 0 -7px 10px rgb(20 30 90 / 0.25);
+      }
+      .sheet {
+        position: relative;
+        margin-top: -32px;
+        padding: 24px 20px 0;
+        border-radius: 28px 28px 0 0;
+        background: #fff;
+      }
+      /* 사진 칸 두 개를 결과 화면 1위 카드처럼 식약처 사진 판(하늘색) 위에 올린다 */
+      .slots {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        padding: 14px;
+        border-radius: 18px;
+        background: var(--tray);
+      }
+      /* 사진 칸: 고르기 전엔 아이콘과 안내, 고른 뒤엔 칸 전체가 사진이 된다 */
       .slot {
         position: relative;
-        display: block;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 16px;
+        min-height: 148px;
+        padding: 16px;
+        border-radius: 10px;
+        overflow: hidden;
         cursor: pointer;
+      }
+      .slot.shot {
+        background: #fff;
+        box-shadow: 0 2px 0 rgb(20 40 90 / 0.12);
+      }
+      .slot.optional {
+        background: rgb(255 255 255 / 0.45);
+        box-shadow: inset 0 0 0 2px rgb(255 255 255 / 0.9);
       }
       .slot input {
         position: absolute;
         inset: 0;
+        z-index: 2;
         width: 100%;
         height: 100%;
         opacity: 0;
         cursor: pointer;
       }
-      .disc {
-        position: relative;
+      .slot-icon {
         display: grid;
         place-items: center;
-        overflow: hidden;
+        width: 44px;
+        height: 44px;
+        border-radius: 14px;
+        background: var(--blue);
+      }
+      .slot-icon svg {
+        width: 22px;
+        height: 22px;
+        stroke: #fff;
+      }
+      .optional .slot-icon {
+        background: var(--blue-soft);
+      }
+      .optional .slot-icon svg {
+        stroke: var(--blue);
       }
       .disc img {
         position: absolute;
@@ -124,142 +249,115 @@
         height: 100%;
         object-fit: cover;
       }
-      /* 큰 사진 칸: 약을 어떻게 담아야 하는지 예시를 그려 둔다 */
-      /* 사진 칸 두 개를 한 카드에 묶어, 아래 [약 찾기] 버튼에 가리지 않고 한 화면에 보이게 한다 */
-      .shot-card {
-        margin-top: 18px;
-        padding: 14px;
-        border-radius: 24px;
-        background: #161b26;
-      }
-      .viewfinder {
-        height: clamp(150px, 24vh, 230px);
-        border-radius: 16px;
-        background: #2a2f38;
-      }
-      /* 사진 자르기 화면의 동그란 점선 안내와 같은 모양으로 보여 준다 */
-      .frame {
-        position: absolute;
-        top: 16px;
-        bottom: 36px;
-        left: 50%;
-        transform: translateX(-50%);
-        aspect-ratio: 1;
-        display: grid;
-        place-items: center;
-        border: 2px dashed rgb(255 255 255 / 0.55);
-        border-radius: 50%;
-      }
-      .sample {
-        display: grid;
-        place-items: center;
-        height: 86%; /* 동그란 점선 안을 약이 거의 채우게(자르기 화면에서 맞출 크기) */
-        aspect-ratio: 1;
-        border-radius: 50%;
-        background: #f4dce3;
-        color: #b48593;
-        font-size: 2rem;
-        font-weight: 700;
-        box-shadow: 0 10px 24px rgb(0 0 0 / 0.4);
-      }
-      .frame-hint {
-        position: absolute;
-        bottom: 8px;
-        color: rgb(255 255 255 / 0.82);
-        font-size: 0.8125rem;
-      }
-      .shot-button {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 10px;
-        min-height: 54px;
-        margin-top: 12px;
-        border-radius: 14px;
-        background: var(--blue);
-        color: #fff;
-        font-size: 1.125rem;
-        font-weight: 700;
-      }
-      .shot-button svg {
-        width: 22px;
-        height: 22px;
-        stroke: currentColor;
-      }
-      .shot:has(img:not([hidden])) .shot-button {
-        background: rgb(255 255 255 / 0.14);
-      }
-      /* 반대쪽 사진: 고르면 되는 작은 줄 */
-      .slot.optional {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        margin-top: 10px;
-        padding: 8px 14px 8px 8px;
-        border-radius: 14px;
-        background: rgb(255 255 255 / 0.08);
-        color: #fff;
-      }
-      .slot.optional .disc {
-        flex: none;
-        width: 48px;
-        height: 48px;
-        border-radius: 12px;
-        background: rgb(255 255 255 / 0.12);
-      }
-      .slot.optional .disc svg {
-        width: 24px;
-        height: 24px;
-        stroke: rgb(255 255 255 / 0.85);
-      }
-      .optional-text strong {
+      .slot-text strong {
         display: block;
-        font-size: 1rem;
+        font-size: 1.0625rem;
       }
-      .optional-text span {
-        color: rgb(255 255 255 / 0.75);
-        font-size: 0.8125rem;
+      .slot-text span {
+        color: #4c566c;
+        font-size: 0.875rem;
+        font-weight: 500;
       }
+      .slot-text .retake {
+        display: none;
+      }
+      .slot:has(img:not([hidden])) .slot-icon {
+        visibility: hidden;
+      }
+      /* 사진 위에 이름표를 얹어 어느 면인지와 다시 찍을 수 있다는 걸 알린다 */
+      .slot:has(img:not([hidden])) .slot-text {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+        margin: -6px;
+        padding: 8px 10px;
+        border-radius: 12px;
+        background: rgb(255 255 255 / 0.92);
+      }
+      .slot:has(img:not([hidden])) .slot-text strong {
+        font-size: 0.9375rem;
+      }
+      .slot:has(img:not([hidden])) .slot-text .hint {
+        display: none;
+      }
+      .slot:has(img:not([hidden])) .slot-text .retake {
+        display: inline;
+        color: var(--blue);
+        font-weight: 700;
+      }
+      /* 사진 팁: 한 줄에 하나씩 짧게(제목 + 이유) */
+      /* 사진 팁은 라벨 표처럼: 제목 아래 굵은 선, 줄마다 얇은 선 */
       .tips {
-        margin-top: 18px;
-        padding: 18px;
-        border-radius: 20px;
-        background: #fff;
+        margin-top: 24px;
+        counter-reset: tip;
+      }
+      .tips h2 {
+        padding-bottom: 8px;
+        border-bottom: 2px solid var(--ink);
+        color: var(--ink) !important;
+      }
+      .tips li::before {
+        counter-increment: tip;
+        content: counter(tip);
+        flex: none;
+        display: grid;
+        place-items: center;
+        width: 26px;
+        height: 26px;
+        border-radius: 4px;
+        background: var(--ink);
+        color: #fff;
+        font-size: 0.8125rem;
+        font-weight: 800;
+      }
+      .tips li svg {
+        display: none;
+      }
+      .tips p strong {
+        display: inline;
+        margin-right: 6px;
       }
       .tips h2,
       .recent h2 {
-        font-size: 1rem;
+        font-size: 0.9375rem;
+        color: var(--sub);
         letter-spacing: -0.02em;
       }
       .tips ul {
         display: grid;
-        gap: 14px;
-        margin: 14px 0 0;
+        margin: 0;
         padding: 0;
         list-style: none;
       }
       .tips li {
         display: flex;
-        gap: 12px;
-        align-items: flex-start;
+        gap: 10px;
+        align-items: center;
+        padding: 10px 0;
+        border-bottom: 1px solid #dfe4ef;
       }
       .tips svg {
         flex: none;
-        width: 40px;
-        height: 40px;
-        padding: 10px;
+        width: 32px;
+        height: 32px;
+        padding: 7px;
         box-sizing: border-box;
-        border-radius: 12px;
+        border-radius: 10px;
         background: var(--blue-soft);
         stroke: var(--blue);
       }
       .tips p {
         color: var(--sub);
-        font-size: 0.9375rem;
+        font-size: 0.875rem;
+        line-height: 1.4;
       }
       .tips strong {
         display: block;
         color: var(--ink);
+        font-size: 0.9375rem;
         font-weight: 600;
       }
       .recent {
@@ -283,8 +381,11 @@
         gap: 12px;
         width: 100%;
         padding: 12px;
-        border-radius: 16px;
+        border-radius: 14px;
         background: #fff;
+        box-shadow:
+          inset 0 0 0 1px #dfe4ef,
+          0 1px 0 #d7e1f2;
         text-align: left;
       }
       .recent img,
@@ -292,7 +393,7 @@
         flex: none;
         width: 48px;
         height: 48px;
-        border-radius: 10px;
+        border-radius: 8px;
         object-fit: contain;
         background: var(--tray);
       }
@@ -305,10 +406,14 @@
         font-size: 0.8125rem;
       }
       .home-source {
-        margin-top: 24px;
+        margin-top: 28px;
         color: var(--sub);
         font-size: 0.8125rem;
         text-align: center;
+      }
+      .copyright {
+        display: block;
+        margin-top: 2px;
       }
       .remove {
         display: block;
@@ -326,7 +431,7 @@
         right: 0;
         bottom: 0;
         padding: 16px 20px calc(20px + env(safe-area-inset-bottom));
-        background: linear-gradient(transparent, var(--page) 24%);
+        background: linear-gradient(transparent, #fff 24%);
       }
       .find {
         display: block;
@@ -359,7 +464,7 @@
       }
 
       /* 사진을 읽는 동안: 빛이 약 위를 훑고 지나간다 */
-      .busy .disc:has(img:not([hidden]))::after {
+      .busy .slot:has(img:not([hidden]))::after {
         content: "";
         position: absolute;
         inset: 0;
@@ -380,118 +485,130 @@
         }
       }
       @media (prefers-reduced-motion: reduce) {
-        .busy .disc::after {
+        .busy .slot::after {
           animation: none !important;
         }
       }
 
-      /* 결과 화면: 후보를 내려도 내가 찍은 약과 바로 비교할 수 있게 위에 붙여 둔다 */
+      /* 결과 화면 머리: 후보를 내려도 내가 찍은 약과 비교할 수 있게 위에 붙여 둔다.
+         평소엔 작은 사진 한 줄로 두어 후보가 많이 보이게 하고, 사진을 누르면 크게 펼친다. */
       .mine {
         position: sticky;
         top: 0;
         z-index: 1;
-        padding: 14px 20px 12px;
-        border-radius: 0 0 24px 24px;
-        background: #fff;
-        box-shadow: 0 6px 20px rgb(27 33 48 / 0.08);
-      }
-      /* 후보를 보려고 내리면 내 사진 칸을 부드럽게 줄인다. 사진은 비교할 크기로 남기고 글자와 버튼만 접는다. */
-      .mine {
-        transition: padding 0.25s ease;
-      }
-      .mine-photos figcaption,
-      .read-row {
-        max-height: 120px;
-        overflow: hidden;
-        transition:
-          max-height 0.25s ease,
-          opacity 0.2s ease,
-          margin 0.25s ease,
-          visibility 0s linear 0s;
-      }
-      .mine.is-compact {
-        padding-block: 8px;
-      }
-      .mine.is-compact .mine-photos img {
-        height: 104px;
-      }
-      .mine.is-compact figcaption,
-      .mine.is-compact .read-row {
-        max-height: 0;
-        margin-top: 0;
-        opacity: 0;
-        visibility: hidden; /* 접힌 버튼에 Tab이 가지 않게 */
-        transition:
-          max-height 0.25s ease,
-          opacity 0.15s ease,
-          margin 0.25s ease,
-          visibility 0s linear 0.25s;
-      }
-      @media (prefers-reduced-motion: reduce) {
-        .mine,
-        .mine-photos figcaption,
-        .read-row {
-          transition: none;
-        }
-      }
-      .mine-photos {
-        display: grid;
-        grid-auto-flow: column;
-        grid-auto-columns: 1fr;
-        gap: 8px;
-      }
-      .mine-photos figure {
-        margin: 0;
-        min-width: 0;
-      }
-      .mine-photos figcaption {
-        margin-top: 6px;
-        color: var(--sub);
-        font-size: 0.875rem;
-        line-height: 1.35;
-      }
-      /* 식약처 값과 헷갈리지 않게 AI가 읽은 값에는 배지를 붙인다 */
-      .mine-photos figcaption small {
-        display: inline-block;
-        margin: 0 6px 4px 0;
-        padding: 2px 8px;
-        border-radius: 6px;
-        background: var(--blue-soft);
-        color: var(--blue-press);
-        font-size: 0.75rem;
-        font-weight: 700;
-      }
-      .mine-photos figcaption b {
-        color: var(--ink);
-        font-weight: 600;
-      }
-      .mine-photos img {
-        display: block;
-        width: 100%;
-        height: clamp(112px, 19vh, 160px);
-        border-radius: 16px;
-        object-fit: cover;
-        transition: height 0.25s ease;
-      }
-      @media (prefers-reduced-motion: reduce) {
-        .mine-photos img {
-          transition: none;
-        }
+        padding: 12px 20px 16px;
+        border-radius: 0 0 28px 28px;
+        background: radial-gradient(120% 90% at 85% 0%, #3a63e0 0%, var(--blue) 50%, #1c3a92 100%);
+        box-shadow: 0 8px 24px rgb(28 58 146 / 0.22);
+        color: #fff;
       }
       .read-row {
         display: flex;
         align-items: center;
         justify-content: space-between;
+        gap: 8px;
+      }
+      .result-count {
+        font-size: 1.0625rem;
+        font-weight: 800;
+      }
+      .mine-main {
+        display: flex;
+        align-items: center;
         gap: 12px;
-        margin-top: 6px;
+        margin-top: 12px;
       }
-      .read {
-        color: var(--sub);
-        font-size: 0.9375rem;
+      .mine-photos {
+        flex: 1;
+        min-width: 0;
+        display: grid;
+        gap: 8px;
+        padding: 0;
+        border-radius: 16px;
+        background: none;
+        color: inherit;
+        text-align: left;
       }
-      .read b {
-        color: var(--ink);
+      .mine-photos .figure {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin: 0;
+        min-width: 0;
+      }
+      .mine-photos img {
+        flex: none;
+        display: block;
+        width: 64px;
+        height: 64px;
+        border-radius: 16px;
+        object-fit: cover;
+        box-shadow: 0 0 0 2px rgb(255 255 255 / 0.35);
+      }
+      .mine-photos .figcaption {
+        display: block;
+        min-width: 0;
+        color: rgb(255 255 255 / 0.82);
+        font-size: 0.8125rem;
+        line-height: 1.35;
+      }
+      /* 식약처 값과 헷갈리지 않게 AI가 읽은 값에는 이름표를 붙인다 */
+      .mine-photos .figcaption small {
+        display: block;
+        font-size: 0.75rem;
         font-weight: 600;
+      }
+      .mine-photos .figure {
+        position: relative;
+      }
+      .read-chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+        margin-top: 4px;
+      }
+      .read-chips span {
+        padding: 2px 8px;
+        border-radius: 999px;
+        background: rgb(255 255 255 / 0.18);
+        color: #fff;
+        font-size: 0.75rem;
+        font-weight: 700;
+      }
+      .mine-photos .figcaption b {
+        color: #fff;
+        font-size: 1.125rem;
+        font-weight: 800;
+        letter-spacing: 0.01em;
+      }
+      /* 사진을 누르면: 사진을 칸 너비만큼 크게 펼쳐 식약처 사진과 비교한다 */
+      .mine.is-zoomed .mine-photos .figure {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .mine.is-zoomed .mine-photos {
+        grid-auto-flow: column;
+        grid-auto-columns: 1fr;
+      }
+      .mine.is-zoomed .mine-photos img {
+        width: 100%;
+        height: clamp(150px, 30vh, 260px);
+      }
+      .fix-open {
+        flex: none;
+        max-width: 112px;
+        min-height: 44px;
+        padding: 6px 14px;
+        border-radius: 16px;
+        font-size: 0.875rem;
+        line-height: 1.25;
+        word-break: keep-all;
+        background: #fff;
+        color: var(--blue);
+        font-weight: 700;
+      }
+      .mine.is-zoomed .fix-open {
+        align-self: flex-start;
       }
       /* 확정한 약: 내려 보거나 다시 찾아도 늘 보이게 아래 칸에 붙여 둔다 */
       .picked {
@@ -517,8 +634,6 @@
       }
       .read-buttons {
         display: flex;
-        flex: 1;
-        justify-content: space-between;
         gap: 8px;
       }
       /* 결과 화면 위 버튼: 내역(테두리)과 새로 찾기(채운 파랑)를 모양으로도 구분한다 */
@@ -529,9 +644,8 @@
         min-height: 44px;
         padding: 0 14px 0 11px;
         border-radius: 999px;
-        background: #fff;
-        box-shadow: inset 0 0 0 1.5px #c9d3ea;
-        color: var(--blue-press);
+        background: rgb(255 255 255 / 0.16);
+        color: #fff;
         font-size: 0.9375rem;
         font-weight: 600;
       }
@@ -540,16 +654,16 @@
         height: 18px;
         stroke: currentColor;
       }
+
       .top-button.is-main {
-        background: var(--blue);
-        box-shadow: none;
-        color: #fff;
+        background: #fff;
+        color: var(--blue);
       }
       .top-button:active {
-        background: var(--fill);
+        background: rgb(255 255 255 / 0.28);
       }
       .top-button.is-main:active {
-        background: var(--blue-press);
+        background: var(--blue-soft);
       }
       .again {
         flex: none;
@@ -565,7 +679,14 @@
         margin: 16px 20px 0;
         border-radius: 20px;
         background: #fff;
-        box-shadow: inset 0 0 0 1.5px #c9d3ea;
+        box-shadow: 0 4px 14px rgb(28 58 146 / 0.06);
+      }
+      .fix:not([open]) {
+        display: none;
+      }
+      /* "찾는 약이 없나요?"로 내려올 때 위에 붙은 파란 머리에 입력칸이 가리지 않게 그만큼 띄운다 */
+      .fix {
+        scroll-margin-top: 170px;
       }
       .fix[open] {
         box-shadow: inset 0 0 0 2px var(--blue);
@@ -689,18 +810,39 @@
         max-width: 520px;
         min-height: 100%;
         margin: 0 auto;
-        padding: 28px 20px calc(20px + env(safe-area-inset-bottom));
+        padding: 0 20px calc(20px + env(safe-area-inset-bottom));
       }
-      .crop-body > p {
+      /* 자르기 화면도 다른 화면처럼 파란 머리 + 하늘색 판 + 라벨 표 */
+      .crop-head {
+        margin: 0 -20px;
+        padding: 24px 20px 28px;
+        border-radius: 0 0 28px 28px;
+        background: radial-gradient(120% 90% at 85% 0%, #3a63e0 0%, var(--blue) 50%, #1c3a92 100%);
+        color: #fff;
+      }
+      .crop-head p {
         margin-top: 6px;
-        color: var(--sub);
+        color: rgb(255 255 255 / 0.82);
+      }
+      .crop-tray {
+        margin-top: 20px;
+        padding: 14px;
+        border-radius: 18px;
+        background: var(--tray);
+      }
+      .crop-caption {
+        margin-top: 8px;
+        color: #1f3b7a;
+        font-size: 0.8125rem;
+        font-weight: 700;
+        text-align: center;
       }
       .stage {
         position: relative;
-        width: min(100%, 56vh);
+        width: min(100%, 52vh);
         aspect-ratio: 1;
-        margin: 24px auto 0;
-        border-radius: 24px;
+        margin: 0 auto;
+        border-radius: 10px;
         overflow: hidden;
         background: var(--ink);
         cursor: grab;
@@ -730,18 +872,22 @@
         filter: drop-shadow(0 0 2px rgb(0 0 0 / 0.8));
         pointer-events: none;
       }
-      .size {
-        display: flex;
-        align-items: center;
-        gap: 14px;
-        margin-top: 20px;
-        font-weight: 600;
+      /* .label-table의 margin: 0보다 우선하게 두 클래스를 함께 쓴다 */
+      .label-table.crop-table {
+        margin-top: 16px;
+        border-top: 2px solid var(--ink);
       }
-      .size input {
-        flex: 1;
-        min-width: 0;
+      .crop-table > div {
+        grid-template-columns: 64px 1fr;
+      }
+      .crop-table input {
+        width: 100%;
         height: 44px;
+        margin: 0;
         accent-color: var(--blue);
+      }
+      .crop-table dd {
+        font-size: 0.9375rem;
       }
       .crop-buttons {
         display: grid;
@@ -752,13 +898,15 @@
       }
       .crop-buttons button {
         min-height: 58px;
-        border-radius: 16px;
-        background: var(--fill);
+        border-radius: 12px;
+        background: #fff;
+        box-shadow: inset 0 0 0 1.5px #dfe4ef;
         font-size: 1.0625rem;
-        font-weight: 600;
+        font-weight: 700;
       }
       .crop-buttons .done {
         background: var(--blue);
+        box-shadow: none;
         color: #fff;
       }
 
@@ -780,18 +928,20 @@
       }
       .candidates {
         display: grid;
-        gap: 8px;
+        gap: 10px;
         margin: 20px 0 0;
         padding: 0;
         list-style: none;
       }
       .candidates li {
-        border-radius: 18px;
+        border-radius: 20px;
         background: #fff;
+        box-shadow: 0 4px 14px rgb(28 58 146 / 0.06);
       }
       .candidates li.is-picked {
-        background: var(--blue-soft);
-        box-shadow: inset 0 0 0 2px var(--blue);
+        box-shadow:
+          inset 0 0 0 2px var(--blue),
+          0 10px 26px rgb(28 58 146 / 0.14);
       }
       /* 후보는 모두 같은 크기로 두고, 약사가 누른 후보만 크게 펼친다(1번을 정답처럼 보이지 않게) */
       .row {
@@ -801,12 +951,291 @@
         padding: 12px;
         cursor: pointer;
       }
-      .row input {
-        flex: none;
-        width: 22px;
-        height: 22px;
+      .row-ingredient {
+        color: #3d4559;
+        font-size: 0.875rem;
+        font-weight: 600;
+        overflow-wrap: anywhere;
+      }
+      .row-maker {
+        color: var(--sub);
+        font-size: 0.8125rem;
+      }
+      /* 1위 카드는 표본 라벨처럼: 위는 식약처 사진 판(하늘색) 위에 두 사진, 아래는 낱알식별표 같은 칸.
+         내 사진과 식약처 사진을 같은 크기로 나란히 두고, 각인을 크게 보여 실물과 바로 비교한다. */
+      .candidates li.is-top {
+        padding: 0;
+        border-radius: 18px;
+        box-shadow:
+          0 1px 0 #d7e1f2,
+          0 8px 22px rgb(28 58 146 / 0.08);
+      }
+      .compare {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        padding: 14px;
+        border-radius: 18px 18px 0 0;
+        background: var(--tray);
+      }
+      .is-top.is-zoomed .compare {
+        grid-template-columns: 1fr;
+      }
+      .compare figure {
         margin: 0;
-        accent-color: var(--blue);
+        min-width: 0;
+      }
+      .compare img,
+      .compare .no-image {
+        display: block;
+        width: 100%;
+        height: 136px;
+        border-radius: 10px;
+        object-fit: cover;
+        background: var(--tray);
+        box-shadow: 0 2px 0 rgb(20 40 90 / 0.12);
+      }
+      /* 식약처 사진은 배경이 판과 같은 하늘색이라 흰 테두리로 경계를 그린다 */
+      .compare .mfds img,
+      .compare .no-image {
+        box-shadow:
+          0 0 0 3px #fff,
+          0 2px 0 3px rgb(20 40 90 / 0.12);
+      }
+      .compare .mfds img {
+        object-fit: contain;
+      }
+      .is-top.is-zoomed .compare img {
+        height: clamp(180px, 34vh, 300px);
+      }
+      .compare figcaption {
+        margin-top: 8px;
+        color: #1f3b7a;
+        font-size: 0.8125rem;
+        font-weight: 700;
+      }
+      .zoom-photo {
+        position: relative;
+        display: block;
+        width: 100%;
+        padding: 0;
+        border-radius: 10px;
+        background: none;
+      }
+      /* 돋보기 표시: 눌러서 크게 볼 수 있다는 것을 알린다 */
+      .zoom-photo::after {
+        content: "";
+        position: absolute;
+        right: 6px;
+        bottom: 6px;
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        background:
+          url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round'><circle cx='11' cy='11' r='6'/><path d='M20 20l-4.5-4.5M11 8v6M8 11h6'/></svg>")
+            center / 20px no-repeat,
+          rgb(20 28 51 / 0.6);
+      }
+      /* 라벨 머리: 약 이름 아래 굵은 선으로 표의 시작을 알린다 */
+      .best-title {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 10px;
+        padding: 14px 16px 10px;
+        border-bottom: 2px solid var(--ink);
+      }
+      .best-title h3 {
+        font-size: 1.1875rem;
+        line-height: 1.32;
+        font-weight: 800;
+      }
+      .best-badge {
+        flex: none;
+        padding: 4px 8px;
+        border-radius: 4px;
+        background: var(--ink);
+        color: #fff;
+        font-size: 0.75rem;
+        font-weight: 700;
+      }
+      /* 1위 카드의 라벨 표: 이름표 | 식약처 값 | 일치 여부를 한 줄씩. 같은 값을 여러 번 쓰지 않는다 */
+      .label-table {
+        margin: 0;
+      }
+      .label-table > div {
+        display: grid;
+        grid-template-columns: 64px 1fr auto;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 16px;
+        border-bottom: 1px solid #dfe4ef;
+      }
+      .label-table dt {
+        color: var(--sub);
+        font-size: 0.8125rem;
+        font-weight: 700;
+      }
+      .label-table dd {
+        margin: 0;
+        min-width: 0;
+        overflow-wrap: anywhere;
+      }
+      .label-table strong {
+        display: block;
+        font-size: 1.125rem;
+        font-weight: 700;
+      }
+      /* 각인은 약에 새긴 글자처럼 크게(이 카드에서 가장 먼저 눈이 가야 할 값) */
+      .label-table .imprint-value {
+        color: #3b4563;
+        font-size: 1.625rem;
+        font-weight: 800;
+        letter-spacing: 0.05em;
+        text-shadow:
+          0 1px 0 #fff,
+          0 -1px 0 rgb(20 28 51 / 0.3);
+      }
+      .label-table small {
+        display: block;
+        margin-top: 2px;
+        color: var(--sub);
+        font-size: 0.8125rem;
+      }
+      .label-table .state {
+        font-size: 0.875rem;
+        font-weight: 700;
+        white-space: nowrap;
+      }
+      .label-table .is-match .state {
+        color: #1f7a4d;
+      }
+      .label-table .is-near .state {
+        color: #8f5600;
+      }
+      .label-table .is-miss .state {
+        color: var(--sub);
+      }
+      .label-table .is-empty {
+        color: var(--sub);
+        font-size: 0.9375rem;
+        font-weight: 500;
+      }
+      .label-table .edi-value {
+        font-size: 1.125rem;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        letter-spacing: 0.02em;
+      }
+      /* 이름 바로 아래 한 줄 요약: 이것만 봐도 맞는 약인지 감이 오게 */
+      .fact-summary {
+        margin-top: 6px;
+        font-size: 0.9375rem;
+        font-weight: 700;
+      }
+      .fact-summary.is-match {
+        color: #1f7a4d;
+      }
+      .fact-summary.is-near {
+        color: #8f5600;
+      }
+      /* 일치는 초록, 다름은 회색. 다름을 빨갛게 하면 AI가 잘못 읽은 값 때문에 정답 약을 의심하게 된다 */
+      .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-top: 12px;
+      }
+      .chips span {
+        padding: 5px 10px;
+        border-radius: 4px;
+        font-size: 0.9375rem;
+        font-weight: 700;
+      }
+      .chips .is-match {
+        background: #e3f4ea;
+        color: #1f7a4d;
+      }
+      .chips .is-near {
+        background: #fbf0dc;
+        color: #8f5600;
+      }
+      .chips .is-miss {
+        background: #eceef3;
+        color: var(--sub);
+      }
+      .chips img {
+        width: 24px;
+        height: 24px;
+        vertical-align: middle;
+        object-fit: contain;
+      }
+      .pick {
+        width: calc(100% - 32px);
+        min-height: 54px;
+        margin: 14px 16px 16px;
+        border-radius: 12px;
+        background: var(--blue);
+        color: #fff;
+        font-size: 1.0625rem;
+        font-weight: 700;
+      }
+      .pick:active {
+        background: var(--blue-press);
+      }
+      .pick:disabled {
+        background: var(--page);
+        color: var(--sub);
+      }
+      /* 2위부터는 "다른 후보"로 묶어 한 줄씩 작게 */
+      .candidates li.is-top:not(:last-child) {
+        position: relative;
+        margin-bottom: 44px;
+      }
+      .candidates li.is-top:not(:last-child)::after {
+        content: "다른 후보 " attr(data-others) "개";
+        position: absolute;
+        left: 4px;
+        bottom: -34px;
+        color: var(--ink);
+        font-size: 1.0625rem;
+        font-weight: 800;
+      }
+      .rank-number {
+        flex: none;
+        width: 20px;
+        color: var(--sub);
+        font-weight: 800;
+        text-align: center;
+      }
+      .candidates li:not(.is-top) {
+        border-radius: 14px;
+        box-shadow: 0 1px 0 #d7e1f2;
+      }
+      .candidates li:not(.is-top) .thumb {
+        width: 96px;
+        border-radius: 8px;
+      }
+      .candidates li:not(.is-top) .row-text h3 {
+        font-size: 1rem;
+      }
+      .candidates li:not(.is-top) .chips {
+        margin-top: 4px;
+        gap: 4px;
+      }
+      .candidates li:not(.is-top) .chips span {
+        padding: 3px 9px;
+        font-size: 0.875rem;
+      }
+      /* 동그라미는 숨기되(v4 시안) 화면 읽기와 키보드로는 그대로 고를 수 있게 둔다 */
+      .row input {
+        position: absolute;
+        opacity: 0;
+        pointer-events: none;
+      }
+      .candidates li:not(.is-top):has(.row input:focus-visible) {
+        outline: 3px solid var(--blue);
+        outline-offset: 2px;
       }
       .thumb {
         flex: none;
@@ -826,39 +1255,15 @@
         line-height: 1.35;
         font-weight: 700;
       }
-      /* 식약처 값은 회색, 지금 찾은 값과 같은 것만 파랑 */
-      .facts {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 4px;
-        margin-top: 6px;
-      }
-      .facts span {
-        padding: 3px 8px;
-        border-radius: 8px;
-        background: var(--page);
-        color: #3d4559;
-        font-size: 0.8125rem;
-        font-weight: 500;
-      }
-      .facts .is-same {
-        background: var(--blue-soft);
-        color: var(--blue-press);
-        font-weight: 600;
-      }
-      .is-picked .facts span {
-        background: #fff;
-      }
       .detail {
         display: none;
-        padding: 0 12px 14px;
+        padding: 0 14px 16px;
       }
       .is-picked .detail {
         display: block;
       }
-      /* 펼친 후보는 아래 큰 사진과 칩이 같은 정보라서 줄의 작은 사진과 칩을 숨긴다 */
-      .is-picked .thumb,
-      .is-picked .row .facts {
+      /* 펼친 후보는 아래에 큰 식약처 사진이 나오니 줄의 작은 사진은 숨긴다 */
+      .is-picked .thumb {
         display: none;
       }
       .detail > img,
@@ -879,36 +1284,42 @@
         color: var(--sub);
         font-size: 0.9375rem;
       }
+      /* 펼친 후보의 각인·색·모양: 이름표(왼쪽)와 값(오른쪽)을 줄마다 나눈다 */
       .traits {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 6px;
-        margin: 10px 0 0;
-        padding: 0;
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 6px 10px;
+        align-items: center;
+        margin: 12px 0 0;
       }
-      .traits span {
-        padding: 6px 11px;
-        border-radius: 10px;
-        background: #fff;
-        font-size: 0.9375rem;
-        font-weight: 500;
+      .traits dt {
+        padding: 4px 10px;
+        border-radius: 8px;
+        background: var(--blue-soft);
+        color: var(--blue-press);
+        font-size: 0.8125rem;
+        font-weight: 700;
+        text-align: center;
+      }
+      .traits dd {
+        margin: 0;
+        font-size: 1.0625rem;
+        font-weight: 700;
+        overflow-wrap: anywhere;
       }
       .traits .is-same {
         color: var(--blue-press);
-        font-weight: 600;
       }
       .traits .mark {
-        display: inline-flex;
-        align-items: center;
+        display: flex;
         gap: 6px;
-        padding-block: 4px;
       }
       .traits .mark img {
-        width: 28px;
-        height: 28px;
+        width: 32px;
+        height: 32px;
         object-fit: contain;
         border-radius: 6px;
-        background: #fff;
+        background: var(--page);
       }
       .edi {
         margin-top: 2px;
@@ -925,11 +1336,13 @@
       }
       .more {
         width: 100%;
-        min-height: 56px;
-        margin-top: 14px;
+        min-height: 54px;
+        margin-top: 12px;
         border-radius: 16px;
-        background: var(--fill);
-        font-weight: 600;
+        background: #fff;
+        box-shadow: inset 0 0 0 1.5px #dfe4ef;
+        color: var(--sub);
+        font-weight: 700;
       }
       /* 고른 약과 확정 버튼: 한 손으로 누르기 쉽게 화면 아래 엄지 자리에 붙여 둔다 */
       .pick-bar {
@@ -976,7 +1389,8 @@
         letter-spacing: 0;
       }
       /* 고쳐서 다시 찾기를 여는 동안은 입력칸을 가리지 않게 아래 칸을 숨긴다 */
-      .pick-bar.is-away {
+      .pick-bar.is-away,
+      .pick-bar.is-idle {
         display: none;
       }
       .confirm {
@@ -1004,20 +1418,31 @@
         min-height: 44px;
         padding: 0 14px 0 10px;
         border-radius: 999px;
-        background: var(--blue-soft);
-        color: var(--blue-press);
+        background: rgb(255 255 255 / 0.16);
+        color: #fff;
         font-weight: 600;
       }
       .history-link:active {
-        background: var(--fill);
+        background: rgb(255 255 255 / 0.28);
       }
       .history-link svg {
         width: 20px;
         height: 20px;
         stroke: currentColor;
       }
+      /* 확정 내역: 다른 화면과 같은 파란 머리를 두고, 기록은 작은 사진 + 이름으로 한눈에 여러 개 보이게 한다 */
       .history {
-        padding: 12px 20px 0;
+        padding: 0 20px;
+      }
+      .history-head {
+        margin: 0 -20px;
+        padding: 12px 20px 28px;
+        border-radius: 0 0 28px 28px;
+        background: radial-gradient(120% 90% at 85% 0%, #3a63e0 0%, var(--blue) 50%, #1c3a92 100%);
+        color: #fff;
+      }
+      .history-head .again {
+        color: #fff;
       }
       .history h2 {
         margin-top: 8px;
@@ -1035,6 +1460,7 @@
         border: 0;
         border-radius: 14px;
         background: #fff;
+        box-shadow: 0 4px 14px rgb(28 58 146 / 0.06);
         color: var(--ink);
         font: inherit;
         font-size: 1.0625rem; /* 16px보다 작으면 아이폰이 입력할 때 화면을 확대한다 */
@@ -1057,18 +1483,29 @@
         padding: 0;
         list-style: none;
       }
+      /* 확정 기록은 결과 화면 1위 카드와 같은 라벨: 위는 사진·이름·배지, 아래는 이름표 | 값 표 */
       .records li {
-        padding: 18px 18px 10px;
-        border-radius: 20px;
+        overflow: hidden;
+        border-radius: 18px;
         background: #fff;
+        box-shadow:
+          0 1px 0 #d7e1f2,
+          0 8px 22px rgb(28 58 146 / 0.06);
         overflow-wrap: anywhere;
+      }
+      .record-head {
+        display: grid;
+        grid-template-columns: 96px 1fr;
+        gap: 14px;
+        align-items: center;
+        padding: 14px 16px 12px;
+        border-bottom: 2px solid var(--ink);
       }
       .records .photo {
         display: block;
         width: 100%;
         aspect-ratio: 780 / 426;
-        margin-bottom: 14px;
-        border-radius: 14px;
+        border-radius: 8px;
         object-fit: contain;
         background: var(--tray);
       }
@@ -1076,65 +1513,65 @@
         display: grid;
         place-items: center;
         color: var(--sub);
-        font-size: 0.9375rem;
+        font-size: 0.75rem;
       }
       .records h3 {
-        font-size: 1.125rem;
+        font-size: 1.0625rem;
         line-height: 1.35;
-        font-weight: 700;
+        font-weight: 800;
       }
       .records .record-time {
         color: var(--sub);
-        font-size: 0.875rem;
-      }
-      /* 이름표(왼쪽)와 값(오른쪽)을 줄마다 나눠서 한눈에 구별되게 한다 */
-      .record-facts {
-        display: grid;
-        grid-template-columns: auto 1fr;
-        margin: 12px 0 0;
-        border-top: 1px solid var(--fill);
-      }
-      .record-facts dt,
-      .record-facts dd {
-        margin: 0;
-        padding: 10px 0;
-        border-bottom: 1px solid var(--fill);
-        font-size: 0.9375rem;
-      }
-      .record-facts dt {
-        padding-right: 16px;
-        color: var(--sub);
-      }
-      .record-facts dd {
-        text-align: right;
+        font-size: 0.8125rem;
         font-weight: 600;
       }
-      .record-facts .is-strong {
-        font-size: 1.0625rem;
+      .record-badges {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+        margin-top: 6px;
+      }
+      .record-badges span {
+        padding: 2px 8px;
+        border-radius: 4px;
+        font-size: 0.75rem;
         font-weight: 700;
-        font-variant-numeric: tabular-nums;
-        letter-spacing: 0.02em;
       }
-      .record-facts .is-empty {
-        color: var(--sub);
-        font-weight: 500;
+      /* 1위에서 확정 = AI 그대로 맞힘(초록), 아래 순위 = 내려 봐야 찾음(주황) */
+      .record-badges .is-first {
+        background: #e3f4ea;
+        color: #1f7a4d;
       }
-      .record-facts .is-changed {
+      .record-badges .is-lower {
+        background: #fbf0dc;
+        color: #8f5600;
+      }
+      .record-badges .is-changed {
+        background: var(--blue-soft);
+        color: var(--blue-press);
+      }
+      .records .label-table .is-changed {
         color: var(--blue-press);
       }
       .records button {
         display: block;
         min-height: 44px;
-        margin: 4px -4px 0 auto;
+        margin: 0 12px 0 auto;
         padding: 0 4px;
         background: none;
         color: var(--red);
-        font-size: 0.9375rem;
+        font-size: 0.875rem;
         font-weight: 600;
       }
       .records button:disabled {
         color: var(--sub);
         cursor: default;
+      }
+      .history-count {
+        margin-top: 4px;
+        color: rgb(255 255 255 / 0.8);
+        font-size: 0.875rem;
+        font-weight: 600;
       }
       .source {
         padding: 0 24px 40px;
@@ -1146,78 +1583,83 @@
   <body>
     <main>
       <form class="shoot" id="form">
-        <div class="top">
-          <p class="brand">지참약 찾기</p>
-          <button class="history-link" id="open-history" type="button">
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke-width="2"
-              stroke-linecap="round"
-              aria-hidden="true"
-            >
-              <path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01" />
-            </svg>
-            약 확정 내역
-          </button>
+        <div class="hero">
+          <div class="top">
+            <p class="brand">
+              <svg viewBox="0 0 48 44" aria-hidden="true">
+                <path d="M8 2h32a6 6 0 016 6v20a6 6 0 01-6 6H22l-9 8v-8H8a6 6 0 01-6-6V8a6 6 0 016-6z" fill="#fff" />
+                <g transform="rotate(-30 24 18)">
+                  <rect x="11" y="13" width="26" height="10" rx="5" fill="#7e84e6" />
+                  <rect x="24" y="13" width="13" height="10" rx="5" fill="#dfe3f4" />
+                  <rect x="24" y="13" width="4" height="10" fill="#dfe3f4" />
+                </g>
+              </svg>
+              <span>너 누구<em>약?</em></span>
+            </p>
+            <button class="history-link" id="open-history" type="button">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke-width="2"
+                stroke-linecap="round"
+                aria-hidden="true"
+              >
+                <path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01" />
+              </svg>
+              약 확정 내역
+            </button>
+          </div>
+          <h1>약 한 알을<br />가까이 찍어 주세요</h1>
+          <p class="lead">각인이 보이게, 한 뼘 떨어져서</p>
+          <span class="hero-capsule" aria-hidden="true"></span>
+          <span class="hero-tablet" aria-hidden="true"></span>
         </div>
-        <h1>약 한 알을<br />가까이 찍어 주세요</h1>
 
-        <div class="shot-card">
-        <label class="slot shot">
-          <div class="disc viewfinder">
-            <span class="frame" aria-hidden="true">
-              <span class="sample">1</span>
+        <div class="sheet">
+        <div class="slots">
+          <label class="slot shot">
+            <div class="disc">
+              <span class="slot-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M4 8h3l1.5-2.5h7L17 8h3v11H4z" />
+                  <circle cx="12" cy="13" r="3.2" />
+                </svg>
+              </span>
+              <img alt="" hidden />
+            </div>
+            <span class="slot-text">
+              <strong>한 면</strong>
+              <span class="hint">각인 글자가 보이게</span>
+              <span class="retake">다시 찍기</span>
             </span>
-            <span class="frame-hint">점선 안에 약이 꽉 차게</span>
-            <img alt="" hidden />
-          </div>
-          <span class="shot-button">
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M4 8h3l1.5-2.5h7L17 8h3v11H4z" />
-              <circle cx="12" cy="13" r="3.2" />
-            </svg>
-            사진 찍기
-          </span>
-          <input
-            type="file"
-            name="photo"
-            accept="image/*"
-            aria-label="한쪽 면 사진"
-          />
-        </label>
+            <input
+              type="file"
+              name="photo"
+              accept="image/*"
+              aria-label="한쪽 면 사진"
+            />
+          </label>
 
-        <label class="slot optional">
-          <div class="disc">
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke-width="1.8"
-              stroke-linecap="round"
-              aria-hidden="true"
-            >
-              <path d="M12 5v14M5 12h14" />
-            </svg>
-            <img alt="" hidden />
-          </div>
-          <span class="optional-text">
-            <strong>반대쪽 면 찍기</strong>
-            <span>각인이 짧거나 숫자뿐이면 더 정확해요</span>
-          </span>
-          <input
-            type="file"
-            name="second_photo"
-            accept="image/*"
-            aria-label="반대쪽 면 사진 (선택)"
-          />
-        </label>
+          <label class="slot optional">
+            <div class="disc">
+              <span class="slot-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+                  <path d="M12 5v14M5 12h14" />
+                </svg>
+              </span>
+              <img alt="" hidden />
+            </div>
+            <span class="slot-text">
+              <strong>반대쪽 면</strong>
+              <span class="retake">다시 찍기</span>
+            </span>
+            <input
+              type="file"
+              name="second_photo"
+              accept="image/*"
+              aria-label="반대쪽 면 사진 (선택)"
+            />
+          </label>
         </div>
         <button class="remove" id="remove" type="button" hidden>
           반대쪽 사진 빼기
@@ -1247,6 +1689,12 @@
             </li>
             <li>
               <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="8" width="18" height="8" rx="4" /><path d="M12 8v8" />
+              </svg>
+              <p><strong>캡슐은 글자가 정면으로</strong>둥근 옆면의 글자는 G가 C처럼 보여요.</p>
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <rect x="4" y="10" width="16" height="11" rx="2" /><path d="M8 10V7a4 4 0 018 0v3" />
               </svg>
               <p><strong>약 봉투는 빼고</strong>환자 이름이 나오지 않게 잘라 주세요.</p>
@@ -1259,22 +1707,26 @@
           <ol id="recent-list"></ol>
         </section>
 
-        <p class="home-source">자료: 식품의약품안전처 의약품 낱알식별 정보</p>
+        <p class="home-source">
+          자료: 식품의약품안전처 의약품 낱알식별 정보
+          <span class="copyright">© 약제팀 김세영</span>
+        </p>
+        </div>
         <div class="bottom">
-          <button class="find" id="find" disabled>약 찾기</button>
+          <button class="find" id="find">사진 찍기</button>
         </div>
       </form>
 
       <section id="result" hidden>
         <div class="mine" id="mine-bar">
-          <div class="mine-photos" id="mine"></div>
           <div class="read-row">
+            <p class="result-count" id="result-count"></p>
             <div class="read-buttons">
               <button class="top-button" id="result-history" type="button" aria-label="약 식별 확정 내역">
                 <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true">
                   <path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01" />
                 </svg>
-                <span>약 식별 확정 내역</span>
+                <span>확정 내역</span>
               </button>
               <button class="top-button is-main" id="again" type="button" aria-label="새로 찾기">
                 <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -1284,6 +1736,10 @@
                 <span>새로 찾기</span>
               </button>
             </div>
+          </div>
+          <div class="mine-main">
+            <button class="mine-photos" id="mine" type="button" aria-label="내가 찍은 사진 크게 보기"></button>
+            <button class="fix-open" id="fix-open" type="button">찾는 약이 없나요?</button>
           </div>
         </div>
         <details class="fix" id="fix">
@@ -1364,8 +1820,9 @@
         </div>
         <p class="source">
           약 정보와 사진은 식품의약품안전처 낱알식별 정보예요.
+          <span class="copyright">© 약제팀 김세영</span>
         </p>
-        <div class="pick-bar" id="pick-bar">
+        <div class="pick-bar is-idle" id="pick-bar">
           <div class="pick-info" id="pick-info">
             <p class="pick-hint" id="pick-hint">후보를 눌러 실물과 비교해 주세요.</p>
           </div>
@@ -1378,10 +1835,13 @@
       </section>
 
       <section class="history" id="history" hidden>
-        <button class="again" id="close-history" type="button">
-          돌아가기
-        </button>
-        <h2 id="history-title" tabindex="-1">약 식별 확정 내역</h2>
+        <div class="history-head">
+          <button class="again" id="close-history" type="button">
+            돌아가기
+          </button>
+          <h2 id="history-title" tabindex="-1">약 식별 확정 내역</h2>
+          <p class="history-count" id="history-count"></p>
+        </div>
         <form class="history-search" id="history-form" role="search">
           <input
             name="name"
@@ -1398,27 +1858,39 @@
         <ol class="records" id="records"></ol>
         <p class="source">
           최근 50개까지 보여 줘요. 그 전 기록은 약 이름으로 찾아 주세요.
+          <span class="copyright">© 약제팀 김세영</span>
         </p>
       </section>
     </main>
 
     <dialog class="crop" id="crop" aria-labelledby="crop-title">
       <div class="crop-body">
-        <h2 id="crop-title" tabindex="-1" autofocus>점선에 약을 맞춰 주세요</h2>
-        <p>네모 안만 보내요. 환자 이름은 빼 주세요.</p>
-        <div
-          class="stage"
-          id="stage"
-          tabindex="0"
-          role="group"
-          aria-label="사진 위치. 화살표 키로 옮길 수 있어요"
-        >
-          <img id="crop-image" alt="" />
+        <div class="crop-head">
+          <h2 id="crop-title" tabindex="-1" autofocus>점선에 약을 맞춰 주세요</h2>
+          <p>끌어서 옮기고, 두 손가락이나 아래 막대로 크기를 맞춰요.</p>
         </div>
-        <label class="size">
-          크기
-          <input type="range" id="zoom" min="1" max="10" step="any" />
-        </label>
+        <div class="crop-tray">
+          <div
+            class="stage"
+            id="stage"
+            tabindex="0"
+            role="group"
+            aria-label="사진 위치. 화살표 키로 옮길 수 있어요"
+          >
+            <img id="crop-image" alt="" />
+          </div>
+          <p class="crop-caption">네모 안만 보내요</p>
+        </div>
+        <dl class="label-table crop-table">
+          <div>
+            <dt><label for="zoom">크기</label></dt>
+            <dd><input type="range" id="zoom" min="1" max="10" step="any" /></dd>
+          </div>
+          <div>
+            <dt>주의</dt>
+            <dd>약 봉투의 환자 이름이 네모 안에 들어가지 않게 해 주세요.</dd>
+          </div>
+        </dl>
         <div class="crop-buttons">
           <button type="button" id="crop-cancel">취소</button>
           <button type="button" class="done" id="crop-done">이대로 쓰기</button>
@@ -1428,6 +1900,7 @@
 
     <script>
       const FIRST_COUNT = 5;
+      const FIX_OPEN_TEXT = "찾는 약이 없나요?";
       const RECENT_COUNT = 2;
       const MAX_PHOTO_SIDE = 1600;
       const FIRST_ZOOM = 3;
@@ -1455,9 +1928,6 @@
       const confirmButton = document.querySelector("#confirm");
       const pickBar = document.querySelector("#pick-bar");
       const mineBar = document.querySelector("#mine-bar");
-      // 줄이고 펴는 지점을 다르게 둔다. 칸이 줄면 화면이 위로 당겨져서, 한 지점이면 줄었다 펴졌다를 반복한다.
-      const COMPACT_AT = 240;
-      const EXPAND_AT = 20;
       const PICKED_SECONDS = 2.5;
       let pickedTimer = 0;
       const pickInfo = document.querySelector("#pick-info");
@@ -1480,6 +1950,11 @@
         chosen: null, // 약사가 지금 눌러 둔 후보 { pill, rank }
       };
 
+      // 주인공 버튼을 하나로 둔다: 사진이 없으면 사진을 찍게 하고, 있으면 약을 찾는다.
+      function getFindText() {
+        return photos.has(firstInput) ? "약 찾기" : "사진 찍기";
+      }
+
       function showError(text) {
         message.textContent = text;
         message.hidden = !text;
@@ -1492,7 +1967,7 @@
         image.removeAttribute("src");
         if (photo) image.src = URL.createObjectURL(photo);
         image.hidden = !photo;
-        findButton.disabled = !photos.has(firstInput);
+        findButton.textContent = getFindText();
         removeButton.hidden = !photos.has(secondInput);
       }
 
@@ -1600,22 +2075,26 @@
       // 사진 밑에 그 사진에서 AI가 읽은 값을 붙여서, 어느 사진을 잘못 읽었는지 바로 보이게 한다.
       function addMyPhoto(input, name, features) {
         if (!photos.has(input)) return;
-        const figure = document.createElement("figure");
+        // 사진 칸이 누르는 버튼이라, 버튼 안에 넣을 수 있는 span으로 그린다.
+        const figure = document.createElement("span");
+        figure.className = "figure";
         const image = document.createElement("img");
         image.src = input.closest(".slot").querySelector("img").src;
         image.alt = name;
-        const caption = document.createElement("figcaption");
+        const caption = document.createElement("span");
+        caption.className = "figcaption";
         const imprint = features
           ? [features.imprint_front, features.imprint_back].filter(Boolean).join(", ")
           : "";
         const values = document.createElement("b");
         values.textContent = imprint || "각인 못 읽음";
-        const rest = features
-          ? [features.color || "색 모름", features.shape || "모양 모름"].join(", ")
-          : "읽은 값 없음";
         const label = document.createElement("small");
         label.textContent = "AI가 읽은 값";
-        caption.append(label, values, document.createElement("br"), rest);
+        const chips = document.createElement("span");
+        chips.className = "read-chips";
+        const rest = features ? [features.color || "색 모름", features.shape || "모양 모름"] : ["읽은 값 없음"];
+        rest.forEach((value) => addText(chips, "span", value));
+        caption.append(label, values, chips);
         figure.append(image, caption);
         document.querySelector("#mine").append(figure);
       }
@@ -1664,7 +2143,11 @@
               faces.includes(typed[1] + typed[0])
             : typed.length === 1 && faces.includes(typed[0]);
         const imprint = [pill.print_front, pill.print_back].filter(Boolean).join(" / ");
-        const facts = [{ text: `각인 ${imprint || "없음"}`, isSame: isImprintSame }];
+        // 두 면을 읽었는데 한 면만 맞으면 "다름"이 아니라 "한 면만 일치"다. 다름으로 보이면 맞는 약을 의심하게 된다.
+        const isImprintPartial = !isImprintSame && typed.some((key) => faces.includes(key));
+        const facts = [
+          { label: "각인", value: imprint || "없음", isSame: isImprintSame, isPartial: isImprintPartial },
+        ];
 
         const colors = [searched.color, searched.second_color].filter(Boolean);
         const pillColors = [
@@ -1676,11 +2159,11 @@
         ];
         if (pillColors.length) {
           const isSame = colors.some((color) => pillColors.includes(color));
-          facts.push({ text: pillColors.join(", "), isSame });
+          facts.push({ label: "색", value: pillColors.join(", "), isSame });
         }
         if (pill.drug_shape) {
           const shapes = [searched.shape, searched.second_shape].filter(Boolean);
-          facts.push({ text: pill.drug_shape, isSame: shapes.includes(pill.drug_shape) });
+          facts.push({ label: "모양", value: pill.drug_shape, isSame: shapes.includes(pill.drug_shape) });
         }
         return facts;
       }
@@ -1694,9 +2177,94 @@
           : { name: fullName, rest: "" };
       }
 
+      // 칩에는 식약처의 실제 값을 쓰고, 찾은 값과 맞는지는 색으로 나타낸다(초록 ✓ 일치, 주황 한 면만, 회색 다름).
+      // 약사가 실물과 맞춰 보는 건 "다름"이라는 판정이 아니라 AX1O, 노랑 같은 값이라서다.
+      function addChips(parent, pill) {
+        const chips = document.createElement("div");
+        chips.className = "chips";
+        getFacts(pill).forEach((fact) => {
+          // 각인은 값만으로는 무엇인지 헷갈려서(500) 이름표를 붙인다. 색·모양은 값만 봐도 안다.
+          const value = fact.label === "각인" ? `각인 ${fact.value}` : fact.value;
+          if (fact.isSame) addText(chips, "span", `✓ ${value}`, "is-match");
+          else if (fact.isPartial) addText(chips, "span", `${value} (한 면만 일치)`, "is-near");
+          else addText(chips, "span", value, "is-miss");
+        });
+        parent.append(chips);
+      }
+
+      // 1위 카드: 내 사진과 식약처 사진을 나란히, 각인을 크게, 카드 안에서 바로 확정한다.
+      function makeTopCard(pill) {
+        const card = document.createElement("li");
+        card.className = "is-top";
+        const { name, rest } = splitName(pill);
+
+        const compare = document.createElement("div");
+        compare.className = "compare";
+        const mine = document.createElement("figure");
+        const zoom = document.createElement("button");
+        zoom.type = "button";
+        zoom.className = "zoom-photo";
+        zoom.setAttribute("aria-label", "내 사진 크게 보기");
+        const myImage = document.createElement("img");
+        myImage.src = firstInput.closest(".slot").querySelector("img").src;
+        myImage.alt = "내가 찍은 사진";
+        zoom.append(myImage);
+        zoom.addEventListener("click", () => card.classList.toggle("is-zoomed"));
+        mine.append(zoom);
+        addText(mine, "figcaption", "내 사진");
+        const mfds = document.createElement("figure");
+        mfds.className = "mfds";
+        if (pill.item_image) {
+          const image = document.createElement("img");
+          image.src = pill.item_image;
+          image.alt = `${name} 식약처 사진`;
+          mfds.append(image);
+        } else {
+          addText(mfds, "div", "식약처 사진 없음", "no-image");
+        }
+        addText(mfds, "figcaption", "식약처 사진");
+        compare.append(mine, mfds);
+        card.append(compare);
+
+        const title = document.createElement("div");
+        title.className = "best-title";
+        const facts = getFacts(pill);
+        const names = document.createElement("div");
+        addText(names, "h3", name);
+        // 제품명 괄호 속 글자(대개 성분, 가끔 "수출용"). 성분이라고 단정하지 않고 식약처 이름 그대로 보여 준다.
+        if (rest) addText(names, "p", rest, "row-ingredient");
+        if (pill.entp_name) addText(names, "p", pill.entp_name, "row-maker");
+        const summary = summarizeFacts(facts);
+        addText(names, "p", summary.text, `fact-summary ${summary.className}`);
+        title.append(names);
+        // "정답"이 아니라 검색 점수가 가장 높다는 뜻으로만 쓴다. 확정은 약사가 버튼을 눌러야 한다.
+        addText(title, "span", "가장 비슷한 후보", "best-badge");
+        card.append(title);
+
+        card.append(makeLabelTable(pill, facts));
+
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "pick";
+        button.textContent = "이 약이 맞아요";
+        button.addEventListener("click", () => {
+          choosePill(pill, 1, card);
+          confirmPill(pill, 1, button);
+        });
+        card.append(button);
+        return card;
+      }
+
       function makeCard(pill, rank) {
+        if (rank === 1) return makeTopCard(pill);
         const card = document.createElement("li");
         const { name, rest } = splitName(pill);
+        // 펼친 후보를 다시 누르면 접는다. 동그라미가 이미 골라져 있어서 그냥 두면 아무 일도 안 일어난다.
+        card.addEventListener("click", (event) => {
+          if (!card.classList.contains("is-picked") || event.target.closest("button, a")) return;
+          event.preventDefault();
+          collapseChoice();
+        });
 
         const row = document.createElement("label");
         row.className = "row";
@@ -1705,6 +2273,7 @@
         radio.name = "candidate";
         radio.addEventListener("change", () => choosePill(pill, rank, card));
         row.append(radio);
+        addText(row, "span", String(rank), "rank-number");
         if (pill.item_image) {
           const thumb = document.createElement("img");
           thumb.className = "thumb";
@@ -1716,12 +2285,8 @@
         const text = document.createElement("div");
         text.className = "row-text";
         addText(text, "h3", name);
-        const facts = document.createElement("div");
-        facts.className = "facts";
-        getFacts(pill).forEach((fact) => {
-          addText(facts, "span", fact.isSame ? `✓ ${fact.text}` : fact.text, fact.isSame ? "is-same" : "");
-        });
-        text.append(facts);
+        if (rest) addText(text, "p", rest, "row-ingredient");
+        addChips(text, pill);
         row.append(text);
         card.append(row);
 
@@ -1738,17 +2303,19 @@
           addText(detail, "div", "식약처 사진 없음", "no-image");
         }
         addText(detail, "p", [rest, pill.entp_name].filter(Boolean).join(" "), "maker");
-        const traits = document.createElement("div");
+        // 펼친 후보는 이름표와 값을 줄마다 나눠, 실물과 하나씩 맞춰 보게 한다.
+        const traits = document.createElement("dl");
         traits.className = "traits";
         getFacts(pill).forEach((fact) => {
-          addText(traits, "span", fact.isSame ? `✓ ${fact.text}` : fact.text, fact.isSame ? "is-same" : "");
+          addText(traits, "dt", fact.label);
+          addText(traits, "dd", fact.isSame ? `${fact.value} ✓` : fact.value, fact.isSame ? "is-same" : "");
         });
         // 로고는 각인 글자로는 "마크"뿐이라, 식약처 마크 그림을 같이 보여 실물 로고와 비교하게 한다.
         const marks = [pill.mark_code_front_img, pill.mark_code_back_img].filter(Boolean);
         if (marks.length) {
-          const mark = document.createElement("span");
+          addText(traits, "dt", "마크");
+          const mark = document.createElement("dd");
           mark.className = "mark";
-          mark.textContent = "마크";
           for (const src of marks) {
             const image = document.createElement("img");
             image.src = src;
@@ -1763,6 +2330,63 @@
         return card;
       }
 
+      // 보험코드 한 줄. 확정 바와 1위 카드가 함께 써서 두 곳의 표시가 어긋나지 않게 한다.
+      // 이름표를 따로 붙여 약 이름과 섞여 보이지 않게 하고, 비어 있으면 "비급여"가 아니라 데이터에 없다고 말한다.
+      function getEdiText(pill) {
+        return pill.edi_code ? pill.edi_code.split(",").join(", ") : "";
+      }
+
+      function makeEdiRow(pill) {
+        const ediRow = document.createElement("div");
+        ediRow.className = "edi-row";
+        addText(ediRow, "span", "보험코드", "edi-label");
+        const edi = getEdiText(pill);
+        addText(ediRow, "span", edi || "식약처 데이터에 없음", edi ? "edi-code" : "edi-code is-empty");
+        return ediRow;
+      }
+
+      // 1위 카드 이름 아래 한 줄 요약. 다른 것이 없으면 "모두 일치", 있으면 무엇이 다른지만 말한다.
+      function summarizeFacts(facts) {
+        const different = facts
+          .filter((fact) => !fact.isSame)
+          .map((fact) => (fact.isPartial ? `${fact.label}(한 면만 일치)` : fact.label));
+        if (different.length === 0) {
+          return { text: `✓ ${facts.map((fact) => fact.label).join("·")} 모두 일치`, className: "is-match" };
+        }
+        return { text: `다른 점: ${different.join(", ")}`, className: "is-near" };
+      }
+
+      // 1위 카드의 라벨 표. 맞지 않는 줄에만 우리가 찾은 값을 작게 붙인다(다 맞으면 같은 글자를 두 번 보지 않게).
+      function makeLabelTable(pill, facts) {
+        const searched = pick.searched || {};
+        const searchedValues = {
+          각인: [searched.imprint, searched.second_imprint].filter(Boolean).join(" / "),
+          색: [searched.color, searched.second_color].filter(Boolean).join(", "),
+          모양: [searched.shape, searched.second_shape].filter(Boolean).join(", "),
+        };
+        const table = document.createElement("dl");
+        table.className = "label-table";
+        facts.forEach((fact) => {
+          const row = document.createElement("div");
+          row.className = fact.isSame ? "is-match" : fact.isPartial ? "is-near" : "is-miss";
+          addText(row, "dt", fact.label);
+          const value = document.createElement("dd");
+          addText(value, "strong", fact.value, fact.label === "각인" ? "imprint-value" : "");
+          if (!fact.isSame && searchedValues[fact.label]) {
+            addText(value, "small", `찾은 값 ${searchedValues[fact.label]}`);
+          }
+          row.append(value);
+          addText(row, "dd", fact.isSame ? "✓ 일치" : fact.isPartial ? "한 면만" : "다름", "state");
+          table.append(row);
+        });
+        const ediRow = document.createElement("div");
+        addText(ediRow, "dt", "보험코드");
+        const edi = getEdiText(pill);
+        addText(ediRow, "dd", edi || "식약처 데이터에 없음", edi ? "edi-value" : "is-empty");
+        table.append(ediRow);
+        return table;
+      }
+
       // 고른 후보를 펼치고, 아래 칸에 이름과 보험코드를 띄운다.
       function choosePill(pill, rank, card) {
         // 후보를 펼친 것도 기록에 한 칸 남겨서, 뒤로 가기를 누르면 화면을 떠나지 않고 펼친 카드만 접힌다.
@@ -1770,18 +2394,13 @@
         if (history.state?.isPicked) history.replaceState({ screen: "result", isPicked: true }, "");
         else history.pushState({ screen: "result", isPicked: true }, "");
         pick.chosen = { pill, rank };
+        pickBar.classList.remove("is-idle");
         list.querySelectorAll("li").forEach((item) => {
           item.classList.toggle("is-picked", item === card);
         });
         pickInfo.replaceChildren();
         addText(pickInfo, "p", splitName(pill).name);
-        // 보험코드는 이름표를 따로 붙여서 약 이름과 섞여 보이지 않게 한다.
-        const ediRow = document.createElement("div");
-        ediRow.className = "edi-row";
-        addText(ediRow, "span", "보험코드", "edi-label");
-        const edi = pill.edi_code ? pill.edi_code.split(",").join(", ") : "";
-        addText(ediRow, "span", edi || "식약처 데이터에 없음", edi ? "edi-code" : "edi-code is-empty");
-        pickInfo.append(ediRow);
+        pickInfo.append(makeEdiRow(pill));
         confirmButton.disabled = pick.isDone;
       }
 
@@ -1789,6 +2408,7 @@
         // 새 목록을 그리면 펼친 카드가 없으니, 남아 있는 "펼침" 기록도 보통 결과 기록으로 바꾼다.
         if (history.state?.isPicked) history.replaceState({ screen: "result" }, "");
         pick.chosen = null;
+        if (!pick.saved) pickBar.classList.add("is-idle");
         pickInfo.replaceChildren();
         addText(pickInfo, "p", "후보를 눌러 실물과 비교해 주세요.", "pick-hint");
         confirmButton.disabled = true;
@@ -1879,6 +2499,10 @@
           const saved = await response.json();
           pick.saved = { id: saved.id, pillId: pill.id };
           button.hidden = true;
+          confirmButton.hidden = true;
+          list.querySelectorAll(".pick").forEach((pickButton) => {
+            pickButton.hidden = true;
+          });
           button.textContent = "이 약으로 확정";
           document.querySelector("#picked-text").textContent =
             `${splitName(pill).name}(으)로 확정했어요`;
@@ -1913,6 +2537,11 @@
           pickedBar.hidden = true;
           confirmButton.hidden = false;
           confirmButton.disabled = !pick.chosen;
+          list.querySelectorAll(".pick").forEach((pickButton) => {
+            pickButton.hidden = false;
+            pickButton.disabled = false;
+            pickButton.textContent = "이 약이 맞아요";
+          });
           undoButton.textContent = "되돌리기";
         } catch (error) {
           undoButton.textContent = "실패, 다시 누르기";
@@ -1927,7 +2556,7 @@
         pick.isDone = false;
         pick.saved = null;
         clearTimeout(pickedTimer);
-        mineBar.classList.remove("is-compact");
+        mineBar.classList.remove("is-zoomed");
         pickBar.hidden = false;
         pickedBar.hidden = true;
         confirmButton.hidden = false;
@@ -1943,6 +2572,8 @@
       }
 
       function showCandidates(pills, isFixed) {
+        document.querySelector("#result-count").textContent = `후보 ${pills.length}개`;
+        // "다른 후보 N개" 제목에 쓸 개수(1위 카드의 data-others로 CSS가 읽는다)
         title.textContent = pills.length
           ? isFixed
             ? "고친 값으로 찾은 약이에요"
@@ -1954,6 +2585,7 @@
         list.replaceChildren(
           ...pills.map((pill, index) => makeCard(pill, index + 1)),
         );
+        if (list.firstElementChild) list.firstElementChild.dataset.others = pills.length - 1;
         resetChoice();
 
         const hiddenCards = [...list.children].slice(FIRST_COUNT);
@@ -1961,7 +2593,7 @@
           card.hidden = true;
         });
         moreButton.hidden = hiddenCards.length === 0;
-        moreButton.textContent = `${hiddenCards.length}개 더 보기`;
+        moreButton.textContent = `후보 ${hiddenCards.length}개 더 보기`;
         moreButton.onclick = () => {
           hiddenCards.forEach((card) => {
             card.hidden = false;
@@ -1971,11 +2603,27 @@
       }
 
       // 약 이름, 언제, 몇 번째에서 골랐는지, AI가 읽은 각인을 약사가 고쳤는지만 보여 준다.
+      // "오늘 오후 5:42", "어제 오후 3:50", 그 전은 "12월 25일 오후 1:10". 최근 기록을 한눈에 구분하게 한다.
+      function formatRecordTime(createdAt) {
+        // 서버는 UTC(끝에 Z)로 주고, 화면은 폰의 시간대로 보여 준다.
+        const time = new Date(createdAt);
+        const clock = time.toLocaleTimeString("ko-KR", { hour: "numeric", minute: "2-digit" });
+        const today = new Date();
+        const yesterday = new Date();
+        yesterday.setDate(today.getDate() - 1);
+        if (time.toDateString() === today.toDateString()) return `오늘 ${clock}`;
+        if (time.toDateString() === yesterday.toDateString()) return `어제 ${clock}`;
+        const day = time.toLocaleDateString("ko-KR", { month: "long", day: "numeric" });
+        return `${day} ${clock}`;
+      }
+
+      // 확정 기록 한 장: 위는 사진·이름·배지, 아래는 결과 화면 1위 카드와 같은 라벨 표.
       function makeRecord(record) {
         const card = document.createElement("li");
-        const fullName = record.item_name || "이름 없음";
-        const cut = fullName.indexOf("(");
-        const name = cut > 0 ? fullName.slice(0, cut) : fullName;
+        const { name, rest } = splitName(record);
+
+        const head = document.createElement("div");
+        head.className = "record-head";
         // 확정할 때 약사가 보고 고른 그 식약처 사진이다. 사진 칸이 생기기 전 기록은 비어 있다.
         if (record.item_image) {
           const image = document.createElement("img");
@@ -1983,41 +2631,45 @@
           image.src = record.item_image;
           image.alt = `${name} 식약처 사진`;
           image.loading = "lazy";
-          card.append(image);
+          head.append(image);
         } else {
-          addText(card, "div", "식약처 사진 없음", "photo no-photo");
+          addText(head, "div", "사진 없음", "photo no-photo");
         }
-        // 서버는 UTC(끝에 Z)로 주고, 화면은 폰의 시간대로 보여 준다.
-        const time = new Date(record.created_at).toLocaleString("ko-KR", {
-          month: "long",
-          day: "numeric",
-          hour: "numeric",
-          minute: "2-digit",
-        });
-        addText(card, "p", time, "record-time");
-        addText(card, "h3", name);
+        const names = document.createElement("div");
+        addText(names, "p", formatRecordTime(record.created_at), "record-time");
+        addText(names, "h3", name);
+        if (rest) addText(names, "p", rest, "row-ingredient");
 
-        // 항목마다 이름표와 값을 한 줄씩 나눠 보여 준다.
-        const read = [record.read_imprint, record.read_second_imprint]
-          .filter(Boolean)
-          .join(" / ");
+        const read = [record.read_imprint, record.read_second_imprint].filter(Boolean).join(" / ");
         const searched = [record.searched_imprint, record.searched_second_imprint]
           .filter(Boolean)
           .join(" / ");
-        const edi = record.edi_code ? record.edi_code.split(",").join(", ") : "";
-        const rows = [
-          ["보험코드", edi || "식약처 데이터에 없음", edi ? "is-strong" : "is-empty"],
-          ["후보 순위", `${record.final_rank}번째에서 확정`, ""],
-          ["AI가 읽은 각인", read || "없음", ""],
-        ];
-        if (searched !== read) rows.push(["고친 각인", searched, "is-changed"]);
-        const facts = document.createElement("dl");
-        facts.className = "record-facts";
-        rows.forEach(([label, value, className]) => {
-          addText(facts, "dt", label);
-          addText(facts, "dd", value, className);
-        });
-        card.append(facts);
+        const isChanged = searched !== read;
+        const badges = document.createElement("div");
+        badges.className = "record-badges";
+        const isFirst = record.final_rank === 1;
+        addText(badges, "span", `${record.final_rank}위에서 확정`, isFirst ? "is-first" : "is-lower");
+        if (isChanged) addText(badges, "span", "각인 고침", "is-changed");
+        names.append(badges);
+        head.append(names);
+        card.append(head);
+
+        const table = document.createElement("dl");
+        table.className = "label-table";
+        const ediRow = document.createElement("div");
+        addText(ediRow, "dt", "보험코드");
+        const edi = getEdiText(record);
+        addText(ediRow, "dd", edi || "식약처 데이터에 없음", edi ? "edi-value" : "is-empty");
+        table.append(ediRow);
+        const imprintRow = document.createElement("div");
+        addText(imprintRow, "dt", "각인");
+        const imprint = document.createElement("dd");
+        addText(imprint, "strong", isChanged ? searched : read || "없음", isChanged ? "is-changed" : "");
+        // 고쳤으면 AI가 처음 읽은 값을 작게 남겨, AI가 무엇을 틀렸는지 나중에 볼 수 있게 한다.
+        if (isChanged) addText(imprint, "small", `AI가 읽은 값 ${read || "없음"}`);
+        imprintRow.append(imprint);
+        table.append(imprintRow);
+        card.append(table);
 
         const button = document.createElement("button");
         button.type = "button";
@@ -2036,12 +2688,18 @@
 
       async function loadRecords(name) {
         historyMessage.hidden = true;
+        // 불러오는 동안·실패했을 때 예전 개수가 남아 있지 않게 비운다.
+        document.querySelector("#history-count").textContent = "";
         historyEmpty.hidden = true;
         const query = name ? `?${new URLSearchParams({ name })}` : "";
         try {
           const response = await fetch(`/confirmations${query}`);
           if (!response.ok) throw new Error(`HTTP ${response.status}`);
-          records.replaceChildren(...(await response.json()).map(makeRecord));
+          const list = await response.json();
+          records.replaceChildren(...list.map(makeRecord));
+          document.querySelector("#history-count").textContent = name
+            ? `"${name}" 기록 ${list.length}개`
+            : `최근 기록 ${list.length}개`;
           showRecordsEmpty(name);
         } catch (error) {
           records.replaceChildren();
@@ -2143,13 +2801,19 @@
 
       function setBusy(isBusy) {
         form.classList.toggle("busy", isBusy);
-        findButton.disabled = isBusy || !photos.has(firstInput);
-        findButton.textContent = isBusy ? "사진을 읽고 있어요" : "약 찾기";
+        findButton.disabled = isBusy;
+        findButton.textContent = isBusy ? "사진을 읽고 있어요" : getFindText();
         firstInput.disabled = isBusy;
         secondInput.disabled = isBusy;
         removeButton.disabled = isBusy;
       }
 
+      // 사진이 없을 때 누르면 폼을 보내지 않고 사진 고르기를 연다(버튼을 누른 그 순간에 열어야 폰이 막지 않는다).
+      findButton.addEventListener("click", (event) => {
+        if (photos.has(firstInput)) return;
+        event.preventDefault();
+        firstInput.click();
+      });
       firstInput.addEventListener("change", () => openCrop(firstInput));
       secondInput.addEventListener("change", () => openCrop(secondInput));
       removeButton.addEventListener("click", () => removePhoto(secondInput));
@@ -2162,6 +2826,20 @@
       // 화면 안의 "돌아가기"도 뒤로 가기와 똑같이 기록을 한 칸 되돌린다.
       document.querySelector("#close-history").addEventListener("click", () => history.back());
       // 펼친 카드 접기: 라디오 선택을 풀고 아래 칸을 처음 안내로 돌린다.
+      // 펼친 후보 접기. 펼칠 때 남긴 뒤로 가기 기록이 있으면 그걸 되돌려서(popstate가 closeChoice를 부름)
+      // 뒤로 가기를 눌렀을 때 화면을 떠나지 않고 한 번 더 접히는 일이 없게 한다.
+      function collapseChoice() {
+        if (history.state?.isPicked) history.back();
+        else closeChoice();
+      }
+
+      // 빈 곳(카드·버튼·입력칸이 아닌 곳)을 누르면 펼친 후보를 접는다.
+      document.addEventListener("click", (event) => {
+        if (result.hidden || !pick.chosen) return;
+        if (event.target.closest(".candidates li, .pick-bar, button, a, input, select, label, summary")) return;
+        collapseChoice();
+      });
+
       function closeChoice() {
         list.querySelectorAll("li").forEach((item) => item.classList.remove("is-picked"));
         list.querySelectorAll("input").forEach((radio) => {
@@ -2171,7 +2849,13 @@
       }
 
       window.addEventListener("popstate", (event) => {
-        const screen = event.state?.screen ?? "home";
+        let screen = event.state?.screen ?? "home";
+        // 새로고침하면 검색 결과(메모리)는 사라지지만 뒤로 가기 기록에는 "결과 화면"이 남는다.
+        // 보여 줄 결과가 없는데 결과 화면을 열면 빈 화면이 되므로 첫 화면으로 보내고 기록도 맞춘다.
+        if (screen === "result" && !pick.identified) {
+          screen = "home";
+          history.replaceState({ screen: "home" }, "");
+        }
         // 결과 화면에서 펼친 카드가 있을 때 뒤로 가기: 화면은 그대로 두고 카드만 접는다.
         if (screen === "result" && !event.state.isPicked && pick.chosen && !result.hidden) {
           closeChoice();
@@ -2315,22 +2999,20 @@
 
       loadRecent();
 
-      // 고쳐서 다시 찾기를 열면 위 사진 칸은 줄이고 아래 확정 칸은 숨겨서 입력칸이 넓게 보이게 한다.
+      // 고쳐서 다시 찾기를 열면 아래 확정 칸은 숨겨서 입력칸을 가리지 않게 한다.
       fixBox.addEventListener("toggle", () => {
         pickBar.classList.toggle("is-away", fixBox.open);
-        if (fixBox.open) mineBar.classList.add("is-compact");
-        else if (window.scrollY < EXPAND_AT) mineBar.classList.remove("is-compact");
+        document.querySelector("#fix-open").textContent = fixBox.open ? "닫기" : FIX_OPEN_TEXT;
       });
-
-      window.addEventListener(
-        "scroll",
-        () => {
-          if (result.hidden) return;
-          if (window.scrollY > COMPACT_AT) mineBar.classList.add("is-compact");
-          else if (window.scrollY < EXPAND_AT) mineBar.classList.remove("is-compact");
-        },
-        { passive: true },
-      );
+      // 머리의 "찾는 약이 없나요?": AI가 읽은 값을 고치는 칸을 열고 그 자리로 내려간다.
+      document.querySelector("#fix-open").addEventListener("click", () => {
+        fixBox.open = !fixBox.open;
+        if (fixBox.open) fixBox.scrollIntoView({ block: "start" });
+      });
+      // 내 사진을 누르면 크게, 다시 누르면 작게
+      document.querySelector("#mine").addEventListener("click", () => {
+        mineBar.classList.toggle("is-zoomed");
+      });
 
       form.addEventListener("submit", async (event) => {
         event.preventDefault();
@@ -2361,5 +3043,6 @@
         }
       });
     </script>
+    <script src="/static/hospital/hospital.js"></script>
   </body>
 </html>
