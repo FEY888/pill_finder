@@ -1,0 +1,37 @@
+name: test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    name: lint and test
+    runs-on: ubuntu-latest
+    env:
+      # 테스트는 OpenAI, 식약처, DB를 가짜로 바꿔서 설정값은 가짜여도 됨.
+      POSTGRES_USER: test
+      POSTGRES_PASSWORD: test
+      POSTGRES_DB: test
+      OPENAI_API_KEY: test-key
+      MFDS_SERVICE_KEY: test-key
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+
+      - name: Install the project
+        run: uv sync --locked
+
+      - name: Lint
+        run: uv run ruff check .
+
+      - name: Check format
+        run: uv run ruff format --check .
+
+      - name: Run tests
+        run: uv run pytest
