@@ -1,5 +1,7 @@
 # pharm-ax (너 누구약?)
 
+[![test](https://github.com/FEY888/pill_finder/actions/workflows/test.yml/badge.svg)](https://github.com/FEY888/pill_finder/actions/workflows/test.yml)
+
 **약사가 환자가 가져온 약(지참약)을 사진 한두 장으로 찾는 휴대폰 웹 앱입니다.**
 비전 AI가 사진에서 각인·색·모양을 읽고, 식품의약품안전처 낱알식별 데이터 25,562건에서 후보 약을 점수순으로 찾습니다. 어떤 약인지 확정은 약사가 합니다.
 
