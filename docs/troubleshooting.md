@@ -158,7 +158,8 @@ ranked = sorted(
     pills,
     key=lambda pill: (
         score_pill(...),  # 먼저 점수로
-        has_logo_letter(pill=pill, typed=typed, second_typed=second_typed),  # 동점일 때만
+        # 점수가 같을 때만 로고 닮은 글자로 순서를 정한다
+        has_logo_letter(pill=pill, typed=typed, second_typed=second_typed),
     ),
     reverse=True,
 )
@@ -244,9 +245,13 @@ def find_logo_pills(session: Session, key: str) -> list[Pill]:
 **코드** · [app/clients/llm.py 지시문 13~15줄, 뒤의 두 문장을 추가함](https://github.com/FEY888/pill_finder/blob/9e54b612b1bbb01aa8c587d2a54322b8edd065c3/app/clients/llm.py#L13-L15)
 
 ```python
-"각인은 보이는 글자를 대소문자까지 그대로 쓰고, 분할선은 각인으로 적지 않는다. "
-"숫자 1은 짧은 줄이라 분할선과 헷갈리기 쉽다. "
-"약을 끝에서 끝까지 가로지르는 줄만 분할선이고, 가운데의 짧은 줄은 글자로 읽는다. "
+INSTRUCTIONS = (
+    ...
+    "각인은 보이는 글자를 대소문자까지 그대로 쓰고, 분할선은 각인으로 적지 않는다. "
+    "숫자 1은 짧은 줄이라 분할선과 헷갈리기 쉽다. "
+    "약을 끝에서 끝까지 가로지르는 줄만 분할선이고, 가운데의 짧은 줄은 글자로 읽는다. "
+    ...
+)
 ```
 
 ### 9. G를 C로 읽어서 후보가 0개였다
@@ -343,6 +348,7 @@ F811 Redefinition of unused `test_history_limit`   (출력 모양 예시)
 ```python
 def test_history_limit(memory_engine):  # 최근 50개만 보여 주는지
     ...
+
 
 def test_history_name(memory_engine):  # 원래 같은 이름이었던 약 이름 검색 테스트
     ...
