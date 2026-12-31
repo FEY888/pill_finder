@@ -1137,6 +1137,145 @@
         box-shadow: none;
         color: #fff;
       }
+      .crop-buttons .done:disabled {
+        background: #b9c3dc;
+      }
+      .crop-more {
+        width: 100%;
+        min-height: 52px;
+        margin-top: 14px;
+        border-radius: 12px;
+        background: var(--blue-soft);
+        color: var(--blue);
+        font-size: 1rem;
+        font-weight: 700;
+      }
+
+      /* 여러 약 고르기: 사진 전체 위에 약마다 네모 */
+      .multi-stage {
+        position: relative;
+        margin: 0 auto;
+        border-radius: 10px;
+        overflow: hidden;
+        background: var(--ink);
+        touch-action: none;
+        user-select: none;
+      }
+      .multi-stage:focus-visible {
+        outline: 3px solid var(--blue);
+        outline-offset: 3px;
+      }
+      .multi-stage img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        transform-origin: 0 0;
+        will-change: transform;
+        pointer-events: none;
+      }
+      .pick-box {
+        position: absolute;
+        border: 3px solid #fff;
+        border-radius: 10px;
+        box-shadow: 0 0 0 1px rgb(0 0 0 / 0.45);
+        pointer-events: none;
+      }
+      .pick-box span {
+        position: absolute;
+        left: -3px;
+        top: -3px;
+        display: grid;
+        place-items: center;
+        min-width: 26px;
+        height: 26px;
+        border-radius: 10px 0 10px 0;
+        background: #fff;
+        color: var(--blue);
+        font-weight: 800;
+      }
+      /* 고른 네모: 크기 막대와 화살표 키가 이 네모만 바꾼다 */
+      .pick-box.is-on {
+        border-color: #ffd43b;
+      }
+      .pick-box.is-on span {
+        background: #ffd43b;
+        color: var(--ink);
+      }
+      /* 누르면 크게 보는 사진. 칸 안에서 한 줄을 다 쓰고, 나머지 글자는 그 아래로 내려간다. */
+      .zoomable {
+        cursor: zoom-in;
+      }
+      .zoomable.is-zoomed {
+        cursor: zoom-out;
+      }
+      .multi-top.has-zoom,
+      .multi-cand.has-zoom {
+        flex-wrap: wrap;
+      }
+      /* 키운 내 사진은 한 줄을 다 쓰고 맨 아래로 간다. 번호·읽은 값·고치기 줄은 위에 그대로 둔다. */
+      .multi-top > img.is-zoomed {
+        order: 1;
+        flex-basis: 100%;
+        width: 100%;
+        height: auto;
+        aspect-ratio: 1;
+      }
+      .multi-cand img.is-zoomed {
+        width: 100%;
+        height: auto;
+        aspect-ratio: 780 / 426; /* 식약처 약 사진 비율 */
+        object-fit: contain;
+      }
+      .record-head.has-zoom {
+        grid-template-columns: 1fr;
+      }
+      .pair-guide {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        margin-top: 12px;
+        padding: 10px 12px;
+        border-radius: 14px;
+        background: #fff3bf;
+      }
+      .pair-guide canvas {
+        flex: none;
+        width: 56px;
+        height: 56px;
+        border-radius: 10px;
+        background: var(--ink);
+      }
+      .pair-guide p {
+        flex: 1;
+        font-weight: 700;
+      }
+      .pick-chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .pick-chip {
+        display: inline-flex;
+        border-radius: 20px;
+        background: var(--blue-soft);
+      }
+      .pick-chip.is-on {
+        background: #fff3bf;
+      }
+      .pick-chip button {
+        min-height: 40px;
+        padding: 0 8px 0 12px;
+        border-radius: 20px;
+        background: none;
+        color: var(--blue);
+        font-weight: 700;
+      }
+      .pick-chip.is-on button {
+        color: var(--ink);
+      }
+      .pick-chip button + button {
+        padding: 0 12px 0 4px;
+      }
 
       .found {
         padding: 32px 20px 40px;
@@ -1711,8 +1850,301 @@
         stroke: currentColor;
       }
       /* 확정 내역: 다른 화면과 같은 파란 머리를 두고, 기록은 작은 사진 + 이름으로 한눈에 여러 개 보이게 한다 */
-      .history {
+      .history,
+      .multi-result {
         padding: 0 20px;
+      }
+      .multi-head-row {
+        display: flex;
+        justify-content: flex-end;
+        gap: 8px;
+      }
+      .multi-result h2 {
+        margin-top: 16px;
+      }
+      .multi-progress {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-top: 12px;
+      }
+      .multi-steps {
+        display: flex;
+        flex: 1;
+        gap: 4px;
+        max-width: 180px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+      .multi-steps li {
+        flex: 1;
+        height: 8px;
+        border-radius: 4px;
+        background: rgb(255 255 255 / 0.25);
+      }
+      .multi-steps .is-saved {
+        background: #fff;
+      }
+      .multi-steps .is-fail {
+        background: #ffb4a8;
+      }
+      .multi-progress p {
+        color: rgb(255 255 255 / 0.9);
+        font-size: 0.9375rem;
+        font-weight: 700;
+      }
+
+      /* 여러 약 결과: 약마다 칸 */
+      .multi-list {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        margin: 16px 0 0;
+        padding: 0;
+        list-style: none;
+      }
+      .multi-card {
+        overflow: hidden;
+        border-radius: 18px;
+        background: #fff;
+        box-shadow: 0 1px 0 #dfe4ef;
+      }
+      .multi-card.is-fail {
+        background: var(--red-soft);
+        box-shadow: none;
+      }
+      .multi-top {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        width: 100%;
+        padding: 12px;
+        background: #f6f8fd;
+        text-align: left;
+      }
+      .multi-card.is-fail .multi-top {
+        background: none;
+      }
+      .multi-top > img {
+        flex: none;
+        width: 60px;
+        height: 60px;
+        border: 3px solid var(--tray);
+        border-radius: 12px;
+        object-fit: cover;
+      }
+      .multi-top > div {
+        flex: 1;
+        min-width: 0;
+      }
+      .multi-num {
+        font-size: 1rem;
+        font-weight: 800;
+      }
+      .multi-read {
+        color: var(--sub);
+        font-size: 0.8125rem;
+      }
+      .multi-card.is-fail .multi-read {
+        color: var(--red);
+        font-weight: 600;
+      }
+      .multi-done {
+        display: inline-block;
+        margin-left: 6px;
+        padding: 2px 8px;
+        border-radius: 8px;
+        background: var(--blue);
+        color: #fff;
+        font-size: 0.75rem;
+        font-weight: 700;
+        vertical-align: 2px;
+      }
+      .multi-side {
+        flex: none;
+        min-height: 40px;
+        padding: 0 12px;
+        border-radius: 10px;
+        background: var(--blue-soft);
+        color: var(--blue);
+        font-size: 0.875rem;
+        font-weight: 700;
+      }
+      .multi-card.is-fail .multi-side {
+        background: #fff;
+        color: var(--red);
+        box-shadow: inset 0 0 0 1.5px #f2c9bf;
+      }
+      .multi-warn {
+        margin: 10px 12px 0;
+        padding: 8px 10px;
+        border-radius: 10px;
+        background: #fff3bf;
+        color: #6b5400;
+        font-size: 0.8125rem;
+        font-weight: 600;
+      }
+      .multi-cands {
+        margin: 0;
+        padding: 4px 12px;
+        list-style: none;
+      }
+      .multi-cand {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        width: 100%;
+        padding: 10px 0;
+        border-bottom: 1px solid #eef1f6;
+        background: none;
+        text-align: left;
+      }
+      .multi-cands li:last-child .multi-cand {
+        border-bottom: 0;
+      }
+      .multi-cand.is-picked {
+        margin: 0 -12px;
+        padding: 10px 12px;
+        width: calc(100% + 24px);
+        background: var(--blue-soft);
+      }
+      .multi-rank {
+        flex: none;
+        width: 18px;
+        color: var(--blue);
+        font-size: 0.8125rem;
+        font-weight: 800;
+        text-align: center;
+      }
+      .multi-cand img,
+      .multi-cand .no-image {
+        flex: none;
+        width: 56px;
+        height: 56px;
+        border-radius: 10px;
+        background: var(--tray);
+        object-fit: cover;
+        font-size: 0.625rem;
+      }
+      .multi-cand > div {
+        flex: 1;
+        min-width: 0;
+      }
+      .multi-cand .multi-name {
+        font-size: 0.9375rem;
+        font-weight: 700;
+      }
+      .multi-cand .chips {
+        margin-top: 4px;
+      }
+      .multi-cand .edi-row,
+      .multi-top .edi-row {
+        gap: 6px;
+        margin-top: 2px;
+      }
+      .multi-cand .edi-label,
+      .multi-top .edi-label {
+        padding: 2px 6px;
+        font-size: 0.75rem;
+      }
+      .multi-cand .edi-code,
+      .multi-top .edi-code {
+        font-size: 1rem;
+      }
+      .multi-cand .edi-code.is-empty,
+      .multi-top .edi-code.is-empty {
+        font-size: 0.8125rem;
+      }
+      .multi-more {
+        display: block;
+        width: 100%;
+        min-height: 44px;
+        border-top: 1px solid #eef1f6;
+        background: none;
+        color: var(--blue);
+        font-size: 0.875rem;
+        font-weight: 700;
+      }
+      .multi-flip {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        justify-content: space-between;
+        padding: 10px 12px 0;
+        border-top: 1px solid #eef1f6;
+      }
+      .multi-flip:empty {
+        display: none;
+      }
+      .multi-flip p {
+        color: var(--sub);
+        font-size: 0.8125rem;
+      }
+      .multi-pick {
+        display: block;
+        width: calc(100% - 24px);
+        min-height: 52px;
+        margin: 4px 12px 12px;
+        border-radius: 12px;
+        background: var(--blue);
+        color: #fff;
+        font-size: 1rem;
+        font-weight: 700;
+      }
+      .multi-pick:disabled {
+        background: #b9c3dc;
+      }
+      .multi-pick.is-undo {
+        background: #fff;
+        color: var(--ink);
+        box-shadow: inset 0 0 0 1.5px #dfe4ef;
+      }
+      .multi-fix {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        padding: 12px;
+        border-top: 1px solid #eef1f6;
+      }
+      .multi-fix p {
+        grid-column: 1 / -1;
+        color: var(--sub);
+        font-size: 0.8125rem;
+      }
+      .multi-fix label {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+        min-width: 0;
+        color: var(--sub);
+        font-size: 0.75rem;
+        font-weight: 600;
+      }
+      .multi-fix input,
+      .multi-fix select {
+        width: 100%;
+        min-width: 0;
+        height: 44px;
+        padding: 0 10px;
+        border: 1.5px solid #dfe4ef;
+        border-radius: 10px;
+        background: #fff;
+        color: var(--ink);
+        font: inherit;
+        font-size: 1rem;
+      }
+      .multi-fix button {
+        grid-column: 1 / -1;
+        min-height: 48px;
+        border-radius: 12px;
+        background: var(--blue);
+        color: #fff;
+        font-weight: 700;
+      }
+      .multi-fix .message {
+        grid-column: 1 / -1;
+        margin: 0;
       }
       .history-head {
         margin: 0 -20px;
@@ -2023,7 +2455,7 @@
             <button class="fix-open" id="fix-open" type="button">찾는 약이 없나요?</button>
             <!-- 내려서 칸이 줄었을 때만 보이는 버튼. 후보를 보다가 바로 고치거나 다음 약을 찍게 한다 -->
             <div class="mini-actions">
-              <button type="button" id="mini-fix" aria-label="찾는 약이 없나요? 고쳐서 다시 찾기">
+              <button type="button" id="mini-fix" aria-label="찾는 약이 없나요? 수정해서 다시 찾기">
                 <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z" />
                 </svg>
@@ -2046,7 +2478,7 @@
             </span>
             <span class="fix-text">
               <strong>찾는 약이 없나요?</strong>
-              <span>AI가 잘못 읽은 칸만 고쳐서 다시 찾아요</span>
+              <span>AI가 잘못 읽은 칸만 수정해서 다시 찾아요</span>
             </span>
           </summary>
           <form id="fix-form">
@@ -2136,6 +2568,38 @@
         </div>
       </section>
 
+      <!-- 여러 약 결과: 약마다 칸 하나. 칸마다 따로 찾고, 고치고, 확정한다 -->
+      <section class="multi-result" id="multi-result" hidden>
+        <div class="history-head">
+          <!-- 한 알 결과 화면과 같은 자리·모양: 오른쪽 위에 확정 내역(옅게) + 새로 찾기(흰 바탕, 주된 일) -->
+          <div class="multi-head-row">
+            <button class="top-button" id="multi-history" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                <path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01" />
+              </svg>
+              <span>약 식별 확정 내역</span>
+            </button>
+            <button class="top-button is-main" id="multi-again" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4 8h3l1.5-2.5h7L17 8h3v11H4z" />
+                <circle cx="12" cy="13" r="3.2" />
+              </svg>
+              <span>새로 찾기</span>
+            </button>
+          </div>
+          <h2 id="multi-result-title" tabindex="-1">약마다 후보를 찾았어요</h2>
+          <!-- 약 하나에 칸 하나: 확정하면 흰 칸, 실패하면 붉은 칸. 몇 개 남았는지 한눈에 -->
+          <div class="multi-progress">
+            <ol class="multi-steps" id="multi-steps" aria-hidden="true"></ol>
+            <p id="multi-progress" role="status"></p>
+          </div>
+        </div>
+        <ol class="multi-list" id="multi-list"></ol>
+        <!-- 칸마다 "반대쪽 면 찍기"가 이 하나를 같이 쓴다. 어느 약인지는 multiFlipTarget에 기억한다 -->
+        <input type="file" id="multi-flip-input" accept="image/*" hidden />
+        <p class="source">식약처 낱알식별 데이터에서 찾았어요. 확정은 실물과 비교해서 해 주세요.</p>
+      </section>
+
       <section class="history" id="history" hidden>
         <div class="history-head">
           <button class="again" id="close-history" type="button">
@@ -2193,9 +2657,67 @@
             <dd>약 봉투의 환자 이름이 네모 안에 들어가지 않게 해 주세요.</dd>
           </div>
         </dl>
+        <button type="button" class="crop-more" id="crop-more">＋ 이 사진에서 약 더 고르기</button>
         <div class="crop-buttons">
           <button type="button" id="crop-cancel">취소</button>
           <button type="button" class="done" id="crop-done">이대로 쓰기</button>
+        </div>
+      </div>
+    </dialog>
+
+    <!-- 여러 약: 첫 약은 위 자르기 화면에서 맞추고, 나머지는 톡 눌러 같은 크기 네모를 만든다 -->
+    <dialog class="crop" id="multi" aria-labelledby="multi-title">
+      <div class="crop-body">
+        <div class="crop-head">
+          <h2 id="multi-title" tabindex="-1" autofocus>다른 약을 톡 눌러 주세요</h2>
+          <p id="multi-hint"></p>
+        </div>
+        <div class="crop-tray">
+          <div
+            class="multi-stage"
+            id="multi-stage"
+            tabindex="0"
+            role="group"
+            aria-label="약 고르기. 화살표 키로 고른 네모를 옮길 수 있어요"
+          >
+            <img id="multi-image" alt="" />
+          </div>
+          <p class="crop-caption" id="multi-caption">네모마다 따로 잘라 보내요</p>
+        </div>
+        <!-- 반대쪽 사진에서: 지금 짝을 맞출 약의 앞면을 작게 보여 준다 -->
+        <div class="pair-guide" id="pair-guide" hidden>
+          <canvas id="pair-thumb" width="128" height="128" aria-hidden="true"></canvas>
+          <p id="pair-text"></p>
+          <button type="button" class="multi-side" id="pair-skip">건너뛰기</button>
+        </div>
+        <dl class="label-table crop-table">
+          <div>
+            <dt>고른 약</dt>
+            <dd class="pick-chips" id="multi-chips"></dd>
+          </div>
+          <div>
+            <dt><label for="multi-zoom">확대</label></dt>
+            <dd><input type="range" id="multi-zoom" min="1" max="5" step="any" value="1" /></dd>
+          </div>
+          <div>
+            <dt><label for="multi-size">크기</label></dt>
+            <dd><input type="range" id="multi-size" min="0.08" max="1" step="any" /></dd>
+          </div>
+          <div>
+            <dt>주의</dt>
+            <dd>네모 안에 환자 이름이나 옆 약이 많이 들어가지 않게 해 주세요.</dd>
+          </div>
+          <div id="multi-retake-row" hidden>
+            <dt>사진</dt>
+            <dd><button type="button" class="multi-side" id="multi-retake">반대쪽 다시 찍기</button></dd>
+          </div>
+        </dl>
+        <button type="button" class="crop-more" id="multi-add-back">＋ 반대쪽 면 사진 추가</button>
+        <!-- 약을 다 뒤집어 한 장 더 찍는다. 자르기 화면 없이 바로 짝 맞추기로 간다 -->
+        <input type="file" id="multi-back-input" accept="image/*" hidden />
+        <div class="crop-buttons">
+          <button type="button" id="multi-back">뒤로</button>
+          <button type="button" class="done" id="multi-find">약 1개 찾기</button>
         </div>
       </div>
     </dialog>
@@ -2247,6 +2769,60 @@
       const historyMessage = document.querySelector("#history-message");
       const historyEmpty = document.querySelector("#history-empty");
       const records = document.querySelector("#records");
+
+      const cropMoreButton = document.querySelector("#crop-more");
+      const multiDialog = document.querySelector("#multi");
+      const multiStage = document.querySelector("#multi-stage");
+      const multiImage = document.querySelector("#multi-image");
+      const multiHint = document.querySelector("#multi-hint");
+      const multiChips = document.querySelector("#multi-chips");
+      const multiSize = document.querySelector("#multi-size");
+      const multiFind = document.querySelector("#multi-find");
+      const multiResult = document.querySelector("#multi-result");
+      const multiList = document.querySelector("#multi-list");
+      const multiProgress = document.querySelector("#multi-progress");
+      const multiSteps = document.querySelector("#multi-steps");
+      // 약마다 처음 보여 줄 후보 수. 1·2등이 용량만 다른 약일 때가 많아서 3개를 나란히 비교하게 한다.
+      const MULTI_FIRST_COUNT = 3;
+      const multiFlipInput = document.querySelector("#multi-flip-input");
+      let multiFlipTarget = null; // 반대쪽 면을 찍고 있는 약
+      let multiPills = []; // 여러 약 결과. 약마다 사진, AI 답, 후보, 고친 값, 확정 기록을 따로 들고 있다.
+      // 한 번에 보내는 약 수. 서버는 약마다 요청을 따로 받아서, 개수는 화면에서만 막는다(배포 때 서버 제한 검토).
+      const MAX_PILLS = 5;
+      // 네모의 가운데 이 비율 안을 눌러야 그 네모를 고른다. 가장자리를 누르면 붙어 있는 옆 약에 새 네모를 만든다.
+      const BOX_GRAB = 0.6;
+      // 네모는 사진 속 위치(x, y = 가운데, side = 한 변)로 기억한다. 화면 크기가 바뀌어도 자르는 자리는 그대로다.
+      // mode: front(앞면 사진에서 약 고르기) / back(뒤집어 찍은 사진에서 같은 번호 약의 짝 맞추기)
+      // pairTarget: 반대쪽에서 칩으로 고른 "다음에 맞출 약"(-1 = 번호 순서대로)
+      // scale: 사진 전체가 칸에 맞는 배율, zoom·panX·panY: 그 위에 약사가 확대·이동한 만큼(화면 px)
+      const multi = {
+        mode: "front",
+        boxes: [],
+        backBoxes: [],
+        pairTarget: -1,
+        selected: 0,
+        scale: 1,
+        zoom: 1,
+        panX: 0,
+        panY: 0,
+        drag: null,
+        tap: null,
+      };
+      const multiFingers = new Map(); // 고르기 화면에 닿은 손가락
+      const MAX_MULTI_ZOOM = 5;
+      const TAP_SLOP = 8; // 이만큼(px) 안 움직이고 떼면 톡
+      const multiZoom = document.querySelector("#multi-zoom");
+      const backImage = new Image(); // 뒤집어 찍은 사진. 화면에는 안 붙이고 자르기에만 쓴다.
+      const multiTitle = document.querySelector("#multi-title");
+      const multiBack = document.querySelector("#multi-back");
+      const multiAddBack = document.querySelector("#multi-add-back");
+      const multiBackInput = document.querySelector("#multi-back-input");
+      const multiRetakeRow = document.querySelector("#multi-retake-row");
+      const multiCaption = document.querySelector("#multi-caption");
+      const pairGuide = document.querySelector("#pair-guide");
+      const pairThumb = document.querySelector("#pair-thumb");
+      const pairText = document.querySelector("#pair-text");
+      const pairSkip = document.querySelector("#pair-skip");
 
       const photos = new Map(); // 입력칸 → 잘라 낸 사진. 원본은 보내지 않는다.
       const fingers = new Map(); // 화면에 닿은 손가락(마우스)의 위치
@@ -2351,10 +2927,12 @@
         try {
           await cropImage.decode();
         } catch (error) {
-          showError("이 사진은 열 수 없어요. JPG나 PNG 사진으로 다시 골라 주세요.");
+          showCropError(input, "이 사진은 열 수 없어요. JPG나 PNG 사진으로 다시 골라 주세요.");
           return;
         }
         crop.input = input;
+        // 여러 약은 첫 사진에서만 고른다. 결과 화면의 "반대쪽 면 찍기"는 지금 약의 뒷면이라 한 알이다.
+        cropMoreButton.hidden = !(input === firstInput && result.hidden);
         crop.centerX = cropImage.naturalWidth / 2;
         crop.centerY = cropImage.naturalHeight / 2;
         zoomInput.value = FIRST_ZOOM;
@@ -2363,31 +2941,784 @@
         drawCrop();
       }
 
+      // 여러 약 결과에서 찍은 반대쪽 사진이면 첫 화면 문구는 안 보여서 그 약 칸에 띄운다.
+      function showCropError(input, text) {
+        if (input !== multiFlipInput) {
+          showError(text);
+          return;
+        }
+        const index = multiPills.indexOf(multiFlipTarget);
+        if (index === -1) return;
+        multiFlipTarget.flipMessage = text;
+        drawMultiCard(index);
+      }
+
       // 폰 사진은 누운 채로 저장되고 "돌려서 보여 주라"는 정보만 붙어 있을 수 있다.
       // 화면에 보이는 그대로 다시 그려서 보내야 AI도 바로 선 글자를 읽는다.
-      async function saveCrop() {
-        const side = stage.clientWidth / getScale();
-        const left = crop.centerX - side / 2;
-        const top = crop.centerY - side / 2;
-        const size = Math.round(Math.min(side, MAX_PHOTO_SIDE));
+      // 사진 속 네모(가운데 x, y와 한 변)만 JPEG로 잘라 낸다. 실패하면 null.
+      function cutPhoto(box, source = cropImage) {
+        const size = Math.round(Math.min(box.side, MAX_PHOTO_SIDE));
         const canvas = document.createElement("canvas");
         canvas.width = size;
         canvas.height = size;
         canvas
           .getContext("2d")
-          .drawImage(cropImage, left, top, side, side, 0, 0, size, size);
-        const photo = await new Promise((resolve) =>
-          canvas.toBlob(resolve, "image/jpeg", 0.92),
-        );
+          .drawImage(
+            source,
+            box.x - box.side / 2,
+            box.y - box.side / 2,
+            box.side,
+            box.side,
+            0,
+            0,
+            size,
+            size,
+          );
+        return new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.92));
+      }
+
+      async function saveCrop() {
+        const side = stage.clientWidth / getScale();
+        const photo = await cutPhoto({ x: crop.centerX, y: crop.centerY, side });
         cropDialog.close();
         if (!photo) {
-          showError("사진을 자르지 못했어요. 다시 골라 주세요.");
+          showCropError(crop.input, "사진을 자르지 못했어요. 다시 골라 주세요.");
+          return;
+        }
+        if (crop.input === multiFlipInput) {
+          const item = multiFlipTarget;
+          if (item.secondUrl) URL.revokeObjectURL(item.secondUrl);
+          item.second = photo;
+          item.secondUrl = URL.createObjectURL(photo);
+          identifyPill(item);
           return;
         }
         photos.set(crop.input, photo);
         showPhoto(crop.input);
         // 결과 화면의 "반대쪽 면 찍기"로 찍은 사진이면 두 장으로 바로 다시 찾는다.
         if (crop.input === secondInput && !result.hidden) form.requestSubmit();
+      }
+
+      // 지금 고르기 화면에 보이는 사진: 앞면(첫 사진) 또는 뒤집어 찍은 반대쪽 사진
+      function getMultiImage() {
+        return multi.mode === "back" ? backImage : cropImage;
+      }
+
+      // 지금 사진의 네모 목록. 반대쪽 목록은 앞면과 같은 번호 자리에 둔다(undefined = 아직, null = 건너뜀).
+      function getBoxes() {
+        return multi.mode === "back" ? multi.backBoxes : multi.boxes;
+      }
+
+      function getShortSide(image = getMultiImage()) {
+        return Math.min(image.naturalWidth, image.naturalHeight);
+      }
+
+      // 네모가 사진 밖으로 나가지 않게 막는다(밖은 빈 곳이라 잘라도 검게 나온다).
+      function clampBox(box) {
+        const image = getMultiImage();
+        box.side = Math.min(box.side, getShortSide(image));
+        const half = box.side / 2;
+        box.x = Math.min(image.naturalWidth - half, Math.max(half, box.x));
+        box.y = Math.min(image.naturalHeight - half, Math.max(half, box.y));
+        return box;
+      }
+
+      // 사진 전체가 칸 안에 다 보이게 크기를 맞춘다. 높이는 버튼까지 한 화면에 들어오게 화면의 절반까지.
+      function fitMulti() {
+        const image = getMultiImage();
+        const tray = multiStage.parentElement;
+        const padding = parseFloat(getComputedStyle(tray).paddingLeft) * 2;
+        const maxWidth = tray.clientWidth - padding;
+        const maxHeight = window.innerHeight * 0.5;
+        multi.scale = Math.min(maxWidth / image.naturalWidth, maxHeight / image.naturalHeight);
+        multiStage.style.width = `${image.naturalWidth * multi.scale}px`;
+        multiStage.style.height = `${image.naturalHeight * multi.scale}px`;
+        multi.zoom = 1;
+        multi.panX = 0;
+        multi.panY = 0;
+      }
+
+      // 두 손가락의 가운데 위치와 벌어진 거리. 한 손가락이면 거리는 0이다.
+      function getMultiPinch() {
+        const [a, b = a] = multiFingers.values();
+        return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, gap: Math.hypot(a.x - b.x, a.y - b.y) };
+      }
+
+      // 확대한 사진이 칸 밖으로 밀려나 빈 곳이 보이지 않게 막는다.
+      function clampMultiView() {
+        const width = multiStage.clientWidth;
+        const height = multiStage.clientHeight;
+        multi.panX = Math.min(0, Math.max(width - width * multi.zoom, multi.panX));
+        multi.panY = Math.min(0, Math.max(height - height * multi.zoom, multi.panY));
+      }
+
+      function moveMultiView(x, y) {
+        multi.panX += x;
+        multi.panY += y;
+        clampMultiView();
+        drawMulti();
+      }
+
+      // 손가락 가운데(before → after)에 있던 사진 자리가 확대해도 손가락 밑에 그대로 있게 한다.
+      function zoomMultiAt(before, after) {
+        if (!before.gap) return;
+        const rect = multiStage.getBoundingClientRect();
+        const oldZoom = multi.zoom;
+        multi.zoom = Math.min(MAX_MULTI_ZOOM, Math.max(1, oldZoom * (after.gap / before.gap)));
+        const imageX = (before.x - rect.left - multi.panX) / oldZoom;
+        const imageY = (before.y - rect.top - multi.panY) / oldZoom;
+        multi.panX = after.x - rect.left - imageX * multi.zoom;
+        multi.panY = after.y - rect.top - imageY * multi.zoom;
+        clampMultiView();
+        drawMulti();
+      }
+
+      // 반대쪽 짝을 아직 안 맞춘 첫 약. 다 맞췄으면 -1.
+      // 칩으로 고른 약이 아직이면 그 약, 아니면 번호 순서대로 다음 약.
+      function getPairIndex() {
+        if (multi.mode !== "back") return -1;
+        const target = multi.pairTarget;
+        if (target >= 0 && target < multi.boxes.length && multi.backBoxes[target] === undefined) {
+          return target;
+        }
+        return multi.boxes.findIndex((box, index) => multi.backBoxes[index] === undefined);
+      }
+
+      function addPickChip(index) {
+        const isBack = multi.mode === "back";
+        const chip = document.createElement("span");
+        chip.className = index === multi.selected ? "pick-chip is-on" : "pick-chip";
+        const back = multi.backBoxes[index];
+        // 반대쪽 화면에서는 짝을 맞췄는지 보여 준다.
+        const mark = !isBack ? "" : back ? " ✓" : back === null ? " 건너뜀" : " ?";
+        const choose = document.createElement("button");
+        choose.type = "button";
+        choose.textContent = `${index + 1}번${mark}`;
+        choose.setAttribute("aria-pressed", String(index === multi.selected));
+        choose.addEventListener("click", () => {
+          multi.selected = index;
+          // 반대쪽에서 아직 짝이 없는 약을 누르면 그 약부터 맞춘다(눈에 띄는 약부터 누르게).
+          if (isBack && back === undefined) multi.pairTarget = index;
+          drawMulti();
+        });
+        chip.append(choose);
+        // 앞면에서 ✕는 약을 빼고, 반대쪽에서 ✕는 그 약의 짝만 지워서 다시 맞추게 한다.
+        if (!isBack || back !== undefined) {
+          const remove = document.createElement("button");
+          remove.type = "button";
+          remove.textContent = "✕";
+          remove.setAttribute("aria-label", isBack ? `${index + 1}번 약 반대쪽 다시 맞추기` : `${index + 1}번 약 빼기`);
+          remove.addEventListener("click", () => {
+            if (isBack) {
+              multi.backBoxes[index] = undefined;
+              multi.pairTarget = index; // 지운 약을 바로 다시 맞추게
+            } else {
+              multi.boxes.splice(index, 1);
+              multi.backBoxes.splice(index, 1);
+              multi.selected = Math.max(0, Math.min(multi.selected, multi.boxes.length - 1));
+            }
+            drawMulti();
+          });
+          chip.append(remove);
+        }
+        multiChips.append(chip);
+      }
+
+      // 반대쪽 화면에서 지금 맞출 약의 앞면을 작게 그려 둔다. 색·모양을 보고 같은 약을 누르게.
+      function drawPairGuide(index) {
+        const box = multi.boxes[index];
+        if (!box) return;
+        pairThumb
+          .getContext("2d")
+          .drawImage(
+            cropImage,
+            box.x - box.side / 2,
+            box.y - box.side / 2,
+            box.side,
+            box.side,
+            0,
+            0,
+            pairThumb.width,
+            pairThumb.height,
+          );
+      }
+
+      function drawMulti() {
+        const isBack = multi.mode === "back";
+        const boxes = getBoxes();
+        multiStage.querySelectorAll(".pick-box").forEach((element) => element.remove());
+        multiChips.replaceChildren();
+        multiImage.style.transform = `translate(${multi.panX}px, ${multi.panY}px) scale(${multi.zoom})`;
+        multiZoom.value = multi.zoom;
+        const shown = multi.scale * multi.zoom; // 사진 1픽셀이 화면에서 몇 픽셀인지
+        boxes.forEach((box, index) => {
+          if (!box) return;
+          const element = document.createElement("div");
+          element.className = index === multi.selected ? "pick-box is-on" : "pick-box";
+          element.style.left = `${multi.panX + (box.x - box.side / 2) * shown}px`;
+          element.style.top = `${multi.panY + (box.y - box.side / 2) * shown}px`;
+          element.style.width = `${box.side * shown}px`;
+          element.style.height = `${box.side * shown}px`;
+          addText(element, "span", String(index + 1));
+          multiStage.append(element);
+        });
+        multi.boxes.forEach((box, index) => addPickChip(index));
+
+        const count = multi.boxes.length;
+        const selectedBox = boxes[multi.selected];
+        multiSize.disabled = !selectedBox;
+        if (selectedBox) multiSize.value = selectedBox.side / getShortSide();
+        multiFind.disabled = count === 0;
+        multiFind.textContent = count ? `약 ${count}개 찾기` : "약을 골라 주세요";
+        multiBack.textContent = isBack ? "앞면으로" : "뒤로";
+        const pairedCount = multi.backBoxes.filter(Boolean).length;
+        multiAddBack.textContent = backImage.src
+          ? `반대쪽 면 보기 (${pairedCount}/${count}개 짝)`
+          : "＋ 반대쪽 면 사진 추가";
+        multiAddBack.hidden = isBack || count === 0;
+        multiRetakeRow.hidden = !isBack;
+        multiCaption.textContent = isBack ? "반대쪽 면 사진" : "네모마다 따로 잘라 보내요";
+
+        const pairIndex = getPairIndex();
+        pairGuide.hidden = !isBack;
+        pairSkip.hidden = pairIndex === -1;
+        if (!isBack) {
+          multiTitle.textContent = "다른 약을 톡 눌러 주세요";
+          multiHint.textContent =
+            count >= MAX_PILLS
+              ? `${MAX_PILLS}개까지 골라요. 빼려면 아래 ✕를 눌러요.`
+              : "톡 누르면 같은 크기 네모가 생겨요. 두 손가락으로 사진을 키울 수 있어요.";
+        } else if (pairIndex !== -1) {
+          multiTitle.textContent = `${pairIndex + 1}번 약의 반대쪽을 눌러 주세요`;
+          multiHint.textContent = "작은 사진과 같은 약을 찾아 눌러요. 반대쪽이 안 보이면 건너뛰어요.";
+          pairText.textContent = `${pairIndex + 1}번 약 앞면`;
+          drawPairGuide(pairIndex);
+        } else {
+          multiTitle.textContent = "짝을 다 맞췄어요";
+          multiHint.textContent = "어긋나면 끌어서 옮겨요. 짝이 틀렸으면 아래 ✕로 다시 맞춰요.";
+          pairText.textContent = `${multi.selected + 1}번 약 앞면`;
+          drawPairGuide(multi.selected);
+        }
+      }
+
+      // 고르기 화면을 앞면/반대쪽 사진으로 바꾼다.
+      function showMultiMode(mode) {
+        multi.mode = mode;
+        multi.drag = null;
+        multiImage.src = getMultiImage().src;
+        fitMulti();
+        drawMulti();
+      }
+
+      // 자르기 화면에서 맞춘 네모를 1번 약으로 가져간다.
+      function openMulti() {
+        multi.mode = "front";
+        multi.boxes = [
+          clampBox({ x: crop.centerX, y: crop.centerY, side: stage.clientWidth / getScale() }),
+        ];
+        multi.backBoxes = [];
+        multi.selected = 0;
+        if (backImage.src) URL.revokeObjectURL(backImage.src);
+        backImage.removeAttribute("src");
+        cropDialog.close();
+        multiDialog.showModal();
+        showMultiMode("front");
+      }
+
+      // 뒤집어 찍은 사진을 열고 1번부터 짝을 맞추게 한다. 새 사진이면 전에 맞춘 짝은 버린다.
+      async function openBack(file) {
+        const url = URL.createObjectURL(file);
+        const test = new Image();
+        test.src = url;
+        try {
+          await test.decode();
+        } catch (error) {
+          URL.revokeObjectURL(url);
+          multiHint.textContent = "이 사진은 열 수 없어요. JPG나 PNG 사진으로 다시 골라 주세요.";
+          return; // 전에 고른 반대쪽 사진과 짝은 그대로 둔다
+        }
+        if (backImage.src) URL.revokeObjectURL(backImage.src);
+        backImage.src = url;
+        await backImage.decode();
+        multi.backBoxes = [];
+        multi.pairTarget = -1;
+        multi.selected = 0;
+        showMultiMode("back");
+      }
+
+      // 화면 위 손가락 위치 → 사진 속 위치
+      function getImagePoint(event) {
+        const rect = multiStage.getBoundingClientRect();
+        const shown = multi.scale * multi.zoom;
+        return {
+          x: (event.clientX - rect.left - multi.panX) / shown,
+          y: (event.clientY - rect.top - multi.panY) / shown,
+        };
+      }
+
+      function findBoxAt(point) {
+        // 나중에 만든 네모가 위에 그려져서 뒤에서부터 찾는다. 반대쪽 목록의 빈 자리는 건너뛴다.
+        return getBoxes().findLastIndex((box) => {
+          if (!box) return false;
+          const reach = (box.side * BOX_GRAB) / 2;
+          return Math.abs(point.x - box.x) <= reach && Math.abs(point.y - box.y) <= reach;
+        });
+      }
+
+      // 빈 곳을 눌렀을 때 새 네모. 앞면은 약을 하나 더하고, 반대쪽은 지금 맞출 약의 짝을 놓는다. 못 놓으면 -1.
+      function addBoxAt(point) {
+        if (multi.mode === "back") {
+          const index = getPairIndex();
+          if (index === -1) return -1;
+          // 두 사진의 찍은 거리가 비슷하다고 보고, 앞면 네모와 같은 비율(사진 짧은 변 대비)로 놓는다.
+          const ratio = multi.boxes[index].side / getShortSide(cropImage);
+          multi.backBoxes[index] = clampBox({ x: point.x, y: point.y, side: ratio * getShortSide() });
+          multi.pairTarget = -1;
+          return index;
+        }
+        if (multi.boxes.length >= MAX_PILLS) return -1;
+        const side = multi.boxes[multi.selected]?.side ?? getShortSide() / 3;
+        multi.boxes.push(clampBox({ x: point.x, y: point.y, side }));
+        return multi.boxes.length - 1;
+      }
+
+      function makeButton(text, className, onClick) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = className;
+        button.textContent = text;
+        button.addEventListener("click", onClick);
+        return button;
+      }
+
+      // 고친 값 → /search 요청 값. 반대쪽 칸에만 적어도 찾을 수 있게 빈 칸을 앞으로 당긴다. 각인이 없으면 null.
+      function makeSearch(fields) {
+        const imprint = fields.imprint.value.trim();
+        const secondImprint = fields.second_imprint.value.trim();
+        if (!imprint && !secondImprint) return null;
+        return {
+          imprint: imprint || secondImprint,
+          second_imprint: imprint ? secondImprint || null : null,
+          color: fields.color.value || null,
+          shape: fields.shape.value || null,
+        };
+      }
+
+      async function searchPills(searched) {
+        const response = await fetch("/search", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(searched),
+        });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        return response.json();
+      }
+
+      // 약마다 잘라 낸 사진으로 결과 칸을 만들고, 약마다 따로 /identify를 부른다.
+      async function startMulti() {
+        multiFind.disabled = true;
+        const cuts = await Promise.all(multi.boxes.map((box) => cutPhoto(box)));
+        // 반대쪽은 짝을 맞춘 약만. 건너뛰었거나 아직이면 한 면으로 찾는다.
+        const backCuts = await Promise.all(
+          multi.boxes.map((box, index) => {
+            const back = multi.backBoxes[index];
+            return back ? cutPhoto(back, backImage) : null;
+          }),
+        );
+        multiFind.disabled = false;
+        if (cuts.some((cut) => !cut) || backCuts.some((cut, index) => multi.backBoxes[index] && !cut)) {
+          multiHint.textContent = "사진을 자르지 못했어요. 다시 눌러 주세요.";
+          return;
+        }
+        multiPills.forEach((item) => {
+          URL.revokeObjectURL(item.url);
+          if (item.secondUrl) URL.revokeObjectURL(item.secondUrl);
+        });
+        multiPills = cuts.map((cut, index) => ({
+          photo: cut,
+          url: URL.createObjectURL(cut),
+          second: backCuts[index], // 반대쪽 면 사진(선택)
+          secondUrl: backCuts[index] ? URL.createObjectURL(backCuts[index]) : "",
+          status: "loading", // loading → done 또는 fail
+          message: "",
+          data: null, // /identify 답(AI가 읽은 값 + 처음 후보). 확정 기록의 first_rank에 쓴다.
+          candidates: [],
+          searched: null, // 지금 후보를 찾은 값
+          isFixed: false,
+          isFixOpen: false,
+          isAll: false,
+          chosen: null, // 눌러 둔 후보 { pill, rank }
+          saved: null, // 확정 기록 { id, pill }
+          isOpen: true,
+          isSaving: false,
+          requestId: 0, // 마지막으로 보낸 요청 번호(/identify, /search)
+          fixDraft: null, // 고치기 칸에 치던 값. 칸을 다시 그려도 지워지지 않게
+        }));
+        multiDialog.close();
+        // 첫 화면 사진 칸에 전에 고른 한 알 사진이 남아 있으면, 돌아왔을 때 이번 약과 섞여 보인다.
+        removePhoto(firstInput);
+        removePhoto(secondInput);
+        multiList.replaceChildren(...multiPills.map(() => document.createElement("li")));
+        history.pushState({ screen: "multi" }, "");
+        showMultiScreen();
+        // 기다리지 않고 한꺼번에 보낸다. 서버(def + 스레드 풀)가 동시에 처리하고, 끝난 약부터 칸이 채워진다.
+        multiPills.forEach((item) => identifyPill(item));
+      }
+
+      function showMultiScreen() {
+        form.hidden = true;
+        result.hidden = true;
+        historyScreen.hidden = true;
+        multiResult.hidden = false;
+        document.body.classList.add("has-result");
+        window.scrollTo(0, 0);
+        multiPills.forEach((item, index) => drawMultiCard(index));
+        document.querySelector("#multi-result-title").focus({ preventScroll: true });
+      }
+
+      async function identifyPill(item) {
+        // 반대쪽 다시 찍기·다시 시도·고치기가 겹치면 늦게 온 옛 답이 새 답을 덮는다. 마지막 요청 답만 쓴다.
+        const requestId = ++item.requestId;
+        item.status = "loading";
+        drawMultiCard(multiPills.indexOf(item));
+        try {
+          const body = new FormData();
+          body.append("photo", item.photo, "photo.jpg");
+          if (item.second) body.append("second_photo", item.second, "second.jpg");
+          const response = await fetch("/identify", { method: "POST", body });
+          if (requestId !== item.requestId) return;
+          if (response.ok) {
+            const data = await response.json();
+            if (requestId !== item.requestId) return;
+            item.data = data;
+            item.fixDraft = null;
+            // 새로 읽었으니 전에 고친 값과 눌러 둔 후보는 버린다.
+            item.isFixed = false;
+            item.isAll = false;
+            item.chosen = null;
+            item.candidates = item.data.candidates;
+            item.searched = getAiValues(item.data);
+            item.isFixOpen = item.candidates.length === 0; // 못 찾았으면 고치는 칸을 바로 연다
+            item.status = "done";
+          } else {
+            // 503은 AI(OpenAI) 쪽 장애라서 다른 문구로 알린다.
+            item.message =
+              response.status === 503 ? "AI가 지금 사진을 읽을 수 없어요." : "사진을 읽지 못했어요.";
+            item.status = "fail";
+          }
+        } catch (error) {
+          if (requestId !== item.requestId) return;
+          item.message = "사진을 읽지 못했어요.";
+          item.status = "fail";
+        }
+        // 기다리는 동안 "새로 찾기"로 목록이 바뀌었으면 옛 약은 그리지 않는다.
+        const index = multiPills.indexOf(item);
+        if (index !== -1) drawMultiCard(index);
+      }
+
+      function describeSearched(searched) {
+        const imprint = [searched.imprint, searched.second_imprint].filter(Boolean).join(" / ");
+        return [imprint || "각인 못 읽음", searched.color || "색 모름", searched.shape || "모양 모름"].join(" · ");
+      }
+
+      function updateProgress() {
+        const savedCount = multiPills.filter((item) => item.saved).length;
+        const loadingCount = multiPills.filter((item) => item.status === "loading").length;
+        const loadingText = loadingCount ? ` · ${loadingCount}개 찾는 중` : "";
+        multiProgress.textContent = `${multiPills.length}개 중 ${savedCount}개 확정${loadingText}`;
+        multiSteps.replaceChildren(
+          ...multiPills.map((item) => {
+            const step = document.createElement("li");
+            if (item.saved) step.className = "is-saved";
+            else if (item.status === "fail") step.className = "is-fail";
+            return step;
+          }),
+        );
+      }
+
+      function makeMultiCand(item, index, pill, rank) {
+        const row = document.createElement("button");
+        row.type = "button";
+        const isPicked = item.chosen?.pill.id === pill.id;
+        row.className = isPicked ? "multi-cand is-picked" : "multi-cand";
+        row.setAttribute("aria-pressed", String(isPicked));
+        const { name } = splitName(pill);
+        addText(row, "span", String(rank), "multi-rank");
+        if (pill.item_image) {
+          const image = document.createElement("img");
+          image.className = "zoomable";
+          image.src = pill.item_image;
+          image.alt = `${name} 식약처 사진`;
+          image.loading = "lazy";
+          row.append(image);
+        } else {
+          addText(row, "span", "사진 없음", "no-image");
+        }
+        const text = document.createElement("div");
+        addText(text, "p", name, "multi-name");
+        // 약사가 가장 중요하게 보는 값이라 후보마다 이름 바로 아래에 둔다(한 알 화면의 확정 칸과 같은 모양).
+        text.append(makeEdiRow(pill));
+        addChips(text, pill, item.searched);
+        row.append(text);
+        row.addEventListener("click", () => {
+          // 확정한 뒤에는 "확정 취소"를 먼저 눌러야 바꾼다. 저장 중에도 못 바꾼다.
+          if (item.saved || item.isSaving) return;
+          item.chosen = { pill, rank };
+          drawMultiCard(index);
+        });
+        const line = document.createElement("li");
+        line.append(row);
+        return line;
+      }
+
+      function makeMultiFix(item, index) {
+        const box = document.createElement("form");
+        box.className = "multi-fix";
+        addText(box, "p", "틀린 칸만 수정해요. AI는 다시 부르지 않아요.");
+        // 사진 한 장은 한 면뿐이라, AI가 두 덩어리로 나눠 적은 글자는 한쪽 칸에 이어 보여 준다(fillFix와 같다).
+        const searched = item.searched;
+        const isOnePhoto = !item.data?.second_features;
+        const draft = item.fixDraft;
+        const values = draft
+          ? [draft.imprint, draft.second_imprint]
+          : item.isFixed || !isOnePhoto
+            ? [searched.imprint, searched.second_imprint]
+            : [[searched.imprint, searched.second_imprint].filter(Boolean).join(" "), ""];
+        [
+          ["imprint", "한쪽 면 각인", values[0]],
+          ["second_imprint", "반대쪽 각인", values[1]],
+        ].forEach(([name, labelText, value]) => {
+          const label = document.createElement("label");
+          label.textContent = labelText;
+          const input = document.createElement("input");
+          input.name = name;
+          input.maxLength = 40;
+          input.autocomplete = "off";
+          input.setAttribute("autocapitalize", "off");
+          input.spellcheck = false;
+          input.value = value || "";
+          label.append(input);
+          box.append(label);
+        });
+        // 색·모양 목록은 한 알 결과의 고치기 칸에서 그대로 복사한다(목록을 한 곳에서만 고치게).
+        ["color", "shape"].forEach((name) => {
+          const label = document.createElement("label");
+          label.textContent = name === "color" ? "색" : "모양";
+          const select = fixForm.elements[name].cloneNode(true);
+          select.removeAttribute("id");
+          select.value = (draft ? draft[name] : searched[name]) || "";
+          label.append(select);
+          box.append(label);
+        });
+        const message = document.createElement("p");
+        message.className = "message";
+        message.setAttribute("role", "alert");
+        message.hidden = true;
+        const button = document.createElement("button");
+        button.type = "submit";
+        button.textContent = `${index + 1}번 약 다시 찾기`;
+        box.append(message, button);
+        box.addEventListener("input", () => {
+          const fields = box.elements;
+          item.fixDraft = {
+            imprint: fields.imprint.value,
+            second_imprint: fields.second_imprint.value,
+            color: fields.color.value,
+            shape: fields.shape.value,
+          };
+        });
+        box.addEventListener("submit", async (event) => {
+          event.preventDefault();
+          message.hidden = true;
+          const next = makeSearch(box.elements);
+          if (!next) {
+            message.textContent = "각인을 한 칸 이상 적어 주세요.";
+            message.hidden = false;
+            return;
+          }
+          button.disabled = true;
+          button.textContent = "찾고 있어요";
+          const requestId = ++item.requestId;
+          try {
+            const pills = await searchPills(next);
+            if (requestId !== item.requestId) return; // 그사이 사진을 다시 읽었으면 그 답을 둔다
+            item.candidates = pills;
+            item.fixDraft = null;
+            item.searched = { ...next, second_color: null, second_shape: null };
+            item.isFixed = true;
+            item.isFixOpen = false;
+            item.isAll = false;
+            item.chosen = null;
+            drawMultiCard(index);
+          } catch (error) {
+            if (requestId !== item.requestId) return;
+            message.textContent = "다시 찾지 못했어요. 약이 없다는 뜻은 아니에요. 잠시 뒤 다시 시도해 주세요.";
+            message.hidden = false;
+            button.disabled = false;
+            button.textContent = `${index + 1}번 약 다시 찾기`;
+          }
+        });
+        return box;
+      }
+
+      async function confirmMultiPill(item, index, button) {
+        if (item.isSaving || !item.chosen) return;
+        item.isSaving = true; // 기다리는 동안 두 번 눌러도 한 번만 저장한다
+        const chosen = item.chosen; // 저장하는 동안 화면이 바뀌어도 서버에 보낸 그 후보로 기록한다
+        button.disabled = true;
+        button.textContent = "저장하고 있어요";
+        try {
+          const response = await postConfirmation({
+            pill: chosen.pill,
+            rank: chosen.rank,
+            identified: item.data,
+            searched: item.searched,
+            photoCount: item.second ? 2 : 1,
+          });
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+          const saved = await response.json();
+          item.saved = { id: saved.id, pill: chosen.pill };
+          item.chosen = chosen;
+          item.isOpen = false;
+          item.isFixOpen = false;
+          drawMultiCard(index);
+          // 다음에 확정할 약으로 내려 준다.
+          const next = multiPills.findIndex((other, otherIndex) => otherIndex > index && !other.saved);
+          if (next !== -1) multiList.children[next].scrollIntoView({ block: "start" });
+        } catch (error) {
+          button.disabled = false;
+          button.textContent = "저장하지 못했어요. 다시 누르기";
+        } finally {
+          item.isSaving = false;
+        }
+      }
+
+      // 잘못 누른 확정을 지운다. 404는 내역 화면에서 이미 지운 기록이라 지운 것과 같다.
+      async function undoMultiPill(item, index, button) {
+        button.disabled = true;
+        button.textContent = "취소하는 중";
+        try {
+          const response = await fetch(`/confirmations/${item.saved.id}`, { method: "DELETE" });
+          if (!response.ok && response.status !== 404) throw new Error(`HTTP ${response.status}`);
+          item.saved = null;
+          drawMultiCard(index);
+        } catch (error) {
+          button.disabled = false;
+          button.textContent = "취소하지 못했어요. 다시 누르기";
+        }
+      }
+
+      // 한 면만으로는 같은 각인인 약이 많을 때가 있어서(500, 로고) 약마다 반대쪽 면을 더 찍을 수 있게 한다.
+      function makeMultiFlip(item) {
+        const row = document.createElement("div");
+        row.className = "multi-flip";
+        if (!item.saved) {
+          const note = item.flipMessage || (item.second ? "반대쪽 면까지 두 장으로 찾았어요." : "반대쪽 면도 찍으면 더 정확해져요.");
+          addText(row, "p", note);
+          item.flipMessage = ""; // 한 번 보여 주고 지운다
+          const text = item.second ? "반대쪽 다시 찍기" : "반대쪽 면 찍기";
+          row.append(
+            makeButton(text, "multi-side", () => {
+              multiFlipTarget = item;
+              multiFlipInput.click(); // 누른 그 순간에 열어야 폰이 막지 않는다
+            }),
+          );
+        }
+        return row;
+      }
+
+      function makeMultiPick(item, index) {
+        if (item.saved) {
+          const undo = makeButton("확정 취소", "multi-pick is-undo", () => undoMultiPill(item, index, undo));
+          return undo;
+        }
+        const text = item.chosen ? `${index + 1}번 약: 이 약이 맞아요` : "후보를 눌러 실물과 비교해 주세요";
+        const button = makeButton(text, "multi-pick", () => confirmMultiPill(item, index, button));
+        button.disabled = !item.chosen;
+        return button;
+      }
+
+      // 약 칸 하나를 지금 상태대로 다시 그린다.
+      function drawMultiCard(index) {
+        const item = multiPills[index];
+        const card = multiList.children[index];
+        card.className = item.status === "fail" ? "multi-card is-fail" : "multi-card";
+        card.replaceChildren();
+        // 확정한 칸은 위 줄 전체가 접기·펼치기 버튼이다.
+        const top = document.createElement(item.saved ? "button" : "div");
+        top.className = "multi-top";
+        const image = document.createElement("img");
+        image.className = "zoomable";
+        image.src = item.url;
+        image.alt = `${index + 1}번 약 내 사진`;
+        top.append(image);
+        if (item.secondUrl) {
+          const secondImage = document.createElement("img");
+          secondImage.className = "zoomable";
+          secondImage.src = item.secondUrl;
+          secondImage.alt = `${index + 1}번 약 반대쪽 면 사진`;
+          top.append(secondImage);
+        }
+        const text = document.createElement("div");
+        const number = document.createElement("p");
+        number.className = "multi-num";
+        number.textContent = `${index + 1}번 약`;
+        if (item.saved) addText(number, "span", "✓ 확정", "multi-done");
+        text.append(number);
+        top.append(text);
+        card.append(top);
+        updateProgress();
+
+        if (item.status === "loading") {
+          addText(text, "p", "사진을 읽고 있어요…", "multi-read");
+          return;
+        }
+        if (item.status === "fail") {
+          addText(text, "p", `${item.message} 약이 없다는 뜻은 아니에요.`, "multi-read");
+          top.append(makeButton("다시 시도", "multi-side", () => identifyPill(item)));
+          return;
+        }
+        if (item.saved) {
+          top.type = "button";
+          top.setAttribute("aria-expanded", String(item.isOpen));
+          top.addEventListener("click", () => {
+            item.isOpen = !item.isOpen;
+            drawMultiCard(index);
+          });
+          if (!item.isOpen) {
+            addText(text, "p", splitName(item.saved.pill).name, "multi-read");
+            text.append(makeEdiRow(item.saved.pill));
+            return;
+          }
+        }
+        addText(text, "p", `${item.isFixed ? "수정한 값" : "AI가 읽음"} ${describeSearched(item.searched)}`, "multi-read");
+        if (!item.saved) {
+          const toggle = () => {
+            item.isFixOpen = !item.isFixOpen;
+            drawMultiCard(index);
+          };
+          top.append(makeButton(item.isFixOpen ? "닫기" : "수정하기", "multi-side", toggle));
+        }
+        if (item.isFixOpen && !item.saved) card.append(makeMultiFix(item, index));
+        if (!item.candidates.length) {
+          addText(card, "p", "일치하는 약이 없어요. 각인을 수정하거나 반대쪽 면을 찍어 보세요.", "multi-warn");
+          card.append(makeMultiFlip(item));
+          return;
+        }
+        const cands = document.createElement("ol");
+        cands.className = "multi-cands";
+        const shown = item.isAll ? item.candidates : item.candidates.slice(0, MULTI_FIRST_COUNT);
+        shown.forEach((pill, pillIndex) => cands.append(makeMultiCand(item, index, pill, pillIndex + 1)));
+        card.append(cands);
+        const hiddenCount = item.candidates.length - shown.length;
+        if (hiddenCount > 0) {
+          const showAll = () => {
+            item.isAll = true;
+            drawMultiCard(index);
+          };
+          card.append(makeButton(`후보 ${hiddenCount}개 더 보기`, "multi-more", showAll));
+        }
+        card.append(makeMultiFlip(item), makeMultiPick(item, index));
       }
 
       // 사진 밑에 그 사진에서 AI가 읽은 값을 붙여서, 어느 사진을 잘못 읽었는지 바로 보이게 한다.
@@ -2449,8 +3780,8 @@
 
       // 후보마다 식약처 값을 그대로 보여 주고, 지금 찾은 값과 같은 것만 표시한다.
       // AI는 색·모양을 자주 잘못 읽어서, "다름"을 경고처럼 보이면 정답 약을 의심하게 된다.
-      function getFacts(pill) {
-        const searched = pick.searched || {};
+      // searched: 이 후보를 찾은 값. 여러 약 결과는 약마다 찾은 값이 달라서 넘겨받는다.
+      function getFacts(pill, searched = pick.searched || {}) {
         const typed = [searched.imprint, searched.second_imprint].map(toKey).filter(Boolean);
         const faces = [pill.print_front, pill.print_back].map(toKey).filter(Boolean);
         // 두 글자를 읽었으면 둘 다 맞아야(앞뒤 한 면씩, 또는 한 면에 붙어서) 각인이 같다고 본다.
@@ -2497,10 +3828,10 @@
 
       // 칩에는 식약처의 실제 값을 쓰고, 찾은 값과 맞는지는 색으로 나타낸다(초록 ✓ 일치, 주황 한 면만, 회색 다름).
       // 약사가 실물과 맞춰 보는 건 "다름"이라는 판정이 아니라 AX1O, 노랑 같은 값이라서다.
-      function addChips(parent, pill) {
+      function addChips(parent, pill, searched) {
         const chips = document.createElement("div");
         chips.className = "chips";
-        getFacts(pill).forEach((fact) => {
+        getFacts(pill, searched).forEach((fact) => {
           // 각인은 값만으로는 무엇인지 헷갈려서(500) 이름표를 붙인다. 색·모양은 값만 봐도 안다.
           const value = fact.label === "각인" ? `각인 ${fact.value}` : fact.value;
           if (fact.isSame) addText(chips, "span", `✓ ${value}`, "is-match");
@@ -2791,43 +4122,51 @@
         fields.shape.value = ai.shape || (second && second.shape) || "";
       }
 
-      // 약사가 "이 약이 맞아요"를 누르면 기록을 남긴다. 사진과 환자 정보는 보내지 않는다.
+      // 확정 기록 저장. 한 알 결과와 여러 약 결과가 같이 쓴다. 사진과 환자 정보는 보내지 않는다.
+      function postConfirmation({ pill, rank, identified, searched, photoCount }) {
+        const ai = getAiValues(identified);
+        // item_seq는 낱알마다 유일하지 않아서(용량별 낱알) 같은 약인지는 id로 본다.
+        const firstIndex = identified.candidates.findIndex((candidate) => candidate.id === pill.id);
+        return fetch("/confirmations", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            photo_count: photoCount,
+            item_seq: pill.item_seq,
+            item_name: pill.item_name,
+            item_image: pill.item_image,
+            edi_code: pill.edi_code,
+            first_rank: firstIndex === -1 ? null : firstIndex + 1,
+            final_rank: rank,
+            read_imprint: ai.imprint,
+            read_second_imprint: ai.second_imprint,
+            read_color: ai.color,
+            read_second_color: ai.second_color,
+            read_shape: ai.shape,
+            read_second_shape: ai.second_shape,
+            searched_imprint: searched.imprint || "",
+            searched_second_imprint: searched.second_imprint,
+            searched_color: searched.color,
+            searched_second_color: searched.second_color,
+            searched_shape: searched.shape,
+            searched_second_shape: searched.second_shape,
+          }),
+        });
+      }
+
+      // 약사가 "이 약이 맞아요"를 누르면 기록을 남긴다.
       async function confirmPill(pill, rank, button) {
         if (pick.isDone) return;
         pick.isDone = true; // 서버 답을 기다리는 동안 두 번 눌러도 한 번만 저장한다.
         button.disabled = true;
         button.textContent = "저장하고 있어요";
-        const ai = getAiValues(pick.identified);
-        const searched = pick.searched;
-        // item_seq는 낱알마다 유일하지 않아서(용량별 낱알) 같은 약인지는 id로 본다.
-        const firstIndex = pick.identified.candidates.findIndex(
-          (candidate) => candidate.id === pill.id,
-        );
         try {
-          const response = await fetch("/confirmations", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              photo_count: pick.photoCount,
-              item_seq: pill.item_seq,
-              item_name: pill.item_name,
-              item_image: pill.item_image,
-              edi_code: pill.edi_code,
-              first_rank: firstIndex === -1 ? null : firstIndex + 1,
-              final_rank: rank,
-              read_imprint: ai.imprint,
-              read_second_imprint: ai.second_imprint,
-              read_color: ai.color,
-              read_second_color: ai.second_color,
-              read_shape: ai.shape,
-              read_second_shape: ai.second_shape,
-              searched_imprint: searched.imprint || "",
-              searched_second_imprint: searched.second_imprint,
-              searched_color: searched.color,
-              searched_second_color: searched.second_color,
-              searched_shape: searched.shape,
-              searched_second_shape: searched.second_shape,
-            }),
+          const response = await postConfirmation({
+            pill,
+            rank,
+            identified: pick.identified,
+            searched: pick.searched,
+            photoCount: pick.photoCount,
           });
           if (!response.ok) throw new Error(`HTTP ${response.status}`);
           const saved = await response.json();
@@ -2926,12 +4265,12 @@
         // "다른 후보 N개" 제목에 쓸 개수(1위 카드의 data-others로 CSS가 읽는다)
         title.textContent = pills.length
           ? isFixed
-            ? "고친 값으로 찾은 약이에요"
+            ? "수정한 값으로 찾은 약이에요"
             : "비슷한 약을 찾았어요"
           : "일치하는 약이 없어요";
         advice.textContent = pills.length
           ? "위 사진과 비교해서 확인해 주세요."
-          : "각인을 고쳐서 다시 찾거나, 약을 더 가까이 찍어 주세요.";
+          : "각인을 수정해서 다시 찾거나, 약을 더 가까이 찍어 주세요.";
         list.replaceChildren(
           ...pills.map((pill, index) => makeCard(pill, index + 1)),
         );
@@ -2977,7 +4316,7 @@
         // 확정할 때 약사가 보고 고른 그 식약처 사진이다. 사진 칸이 생기기 전 기록은 비어 있다.
         if (record.item_image) {
           const image = document.createElement("img");
-          image.className = "photo";
+          image.className = "photo zoomable";
           image.src = record.item_image;
           image.alt = `${name} 식약처 사진`;
           image.loading = "lazy";
@@ -2999,7 +4338,7 @@
         badges.className = "record-badges";
         const isFirst = record.final_rank === 1;
         addText(badges, "span", `${record.final_rank}위에서 확정`, isFirst ? "is-first" : "is-lower");
-        if (isChanged) addText(badges, "span", "각인 고침", "is-changed");
+        if (isChanged) addText(badges, "span", "각인 수정함", "is-changed");
         names.append(badges);
         head.append(names);
         card.append(head);
@@ -3076,6 +4415,10 @@
           }
           card.remove();
           showRecordsEmpty(historyForm.elements.name.value.trim());
+          // 여러 약 결과에서 확정한 기록이면 돌아갔을 때 다시 고를 수 있게 확정을 푼다.
+          multiPills.forEach((item) => {
+            if (item.saved?.id === record.id) item.saved = null;
+          });
         } catch (error) {
           button.disabled = false;
           button.textContent = "지우지 못했어요. 다시 누르기";
@@ -3090,6 +4433,7 @@
 
       function showHistoryView(name = "") {
         historyScreen.hidden = false;
+        multiResult.hidden = true;
         form.hidden = true;
         result.hidden = true;
         document.body.classList.toggle("has-result", true);
@@ -3143,6 +4487,7 @@
 
       function showScreen(isResult) {
         if (!isResult) loadRecent();
+        multiResult.hidden = true;
         form.hidden = isResult;
         result.hidden = !isResult;
         document.body.classList.toggle("has-result", isResult);
@@ -3222,6 +4567,15 @@
           showHistoryView(event.state.name ?? "");
           return;
         }
+        // 새로고침하면 여러 약 결과(메모리)도 사라진다. 결과 화면과 같은 이유로 첫 화면으로 보낸다.
+        if (screen === "multi") {
+          if (multiPills.length) {
+            showMultiScreen();
+            return;
+          }
+          screen = "home";
+          history.replaceState({ screen: "home" }, "");
+        }
         // 결과 화면에서 첫 화면으로 돌아가면 다음 약을 찍을 차례라, 이전 약 사진이 섞이지 않게 비운다.
         if (screen === "home" && !result.hidden) {
           removePhoto(firstInput);
@@ -3266,6 +4620,162 @@
       zoomInput.addEventListener("input", drawCrop);
       window.addEventListener("resize", () => {
         if (cropDialog.open) drawCrop();
+        if (multiDialog.open) {
+          fitMulti();
+          drawMulti();
+        }
+      });
+
+      cropMoreButton.addEventListener("click", openMulti);
+      multiBack.addEventListener("click", () => {
+        if (multi.mode === "back") {
+          multi.selected = 0;
+          showMultiMode("front");
+          return;
+        }
+        multiDialog.close();
+        cropDialog.showModal();
+        drawCrop();
+      });
+      // 반대쪽 사진이 이미 있으면 다시 찍지 않고 짝 맞추기 화면으로 간다(다시 찍기는 그 화면에 있다).
+      multiAddBack.addEventListener("click", () => {
+        if (backImage.src) {
+          multi.selected = Math.max(0, getPairIndex());
+          showMultiMode("back");
+        } else {
+          multiBackInput.click();
+        }
+      });
+      document.querySelector("#multi-retake").addEventListener("click", () => multiBackInput.click());
+      multiBackInput.addEventListener("change", () => {
+        const file = multiBackInput.files[0];
+        multiBackInput.value = ""; // 같은 사진을 다시 골라도 change가 오게
+        if (file) openBack(file);
+      });
+      pairSkip.addEventListener("click", () => {
+        const index = getPairIndex();
+        if (index === -1) return;
+        multi.backBoxes[index] = null;
+        multi.pairTarget = -1;
+        multi.selected = index;
+        drawMulti();
+      });
+      multiFind.addEventListener("click", startMulti);
+      document.querySelector("#multi-again").addEventListener("click", () => history.back());
+      // 내역에서 뒤로 가기를 누르면 이 결과 화면으로 돌아온다(기록에 multi가 남아 있어서).
+      document.querySelector("#multi-history").addEventListener("click", openHistory);
+      multiFlipInput.addEventListener("change", () => openCrop(multiFlipInput));
+
+      // 여러 약 결과와 확정 내역의 작은 사진: 누르면 그 자리에서 크게, 다시 누르거나 다른 곳을 누르면 작게.
+      // 먼저(capture) 받아서, 사진을 누른 건 후보 고르기·칸 접기로 넘어가지 않게 막는다.
+      document.addEventListener(
+        "click",
+        (event) => {
+          const image = event.target.closest(".zoomable");
+          document.querySelectorAll(".zoomable.is-zoomed").forEach((other) => {
+            if (other === image) return;
+            other.classList.remove("is-zoomed");
+            other.parentElement.classList.remove("has-zoom");
+          });
+          if (!image) return;
+          event.preventDefault();
+          event.stopPropagation();
+          // 부모 칸에도 표시를 단다. CSS :has()를 모르는 폰 브라우저에서도 칸 배치가 바뀌게.
+          const isZoomed = image.classList.toggle("is-zoomed");
+          image.parentElement.classList.toggle("has-zoom", isZoomed);
+        },
+        true,
+      );
+      multiSize.addEventListener("input", () => {
+        const box = getBoxes()[multi.selected];
+        if (!box) return;
+        box.side = Number(multiSize.value) * getShortSide();
+        clampBox(box);
+        drawMulti();
+      });
+
+      // 손가락 하나: 네모 가운데를 누르면 그 네모를 끌고, 빈 곳은 끌면 사진이 움직이고 톡 누르면(안 움직이고 떼면) 새 네모.
+      // 손가락 둘: 사진 확대·축소. 네모는 만들지 않는다.
+      multiStage.addEventListener("pointerdown", (event) => {
+        multiStage.setPointerCapture(event.pointerId);
+        multiFingers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+        if (multiFingers.size > 1) {
+          multi.drag = null;
+          multi.tap = null;
+          return;
+        }
+        const point = getImagePoint(event);
+        const index = findBoxAt(point);
+        if (index !== -1) {
+          multi.selected = index;
+          multi.drag = { ...point };
+          drawMulti();
+          return;
+        }
+        multi.tap = { x: event.clientX, y: event.clientY, isMoved: false };
+      });
+      multiStage.addEventListener("pointermove", (event) => {
+        if (!multiFingers.has(event.pointerId)) return;
+        const before = getMultiPinch();
+        multiFingers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+        const after = getMultiPinch();
+        if (multiFingers.size > 1) {
+          zoomMultiAt(before, after);
+          return;
+        }
+        if (multi.drag) {
+          const point = getImagePoint(event);
+          const box = getBoxes()[multi.selected];
+          box.x += point.x - multi.drag.x;
+          box.y += point.y - multi.drag.y;
+          clampBox(box);
+          multi.drag = { ...point };
+          drawMulti();
+          return;
+        }
+        if (!multi.tap) return;
+        // 조금 흔들린 것은 톡으로 본다. 그보다 많이 움직이면 사진 옮기기.
+        if (Math.hypot(event.clientX - multi.tap.x, event.clientY - multi.tap.y) > TAP_SLOP) {
+          multi.tap.isMoved = true;
+        }
+        if (multi.tap.isMoved) moveMultiView(after.x - before.x, after.y - before.y);
+      });
+      ["pointerup", "pointercancel"].forEach((name) => {
+        multiStage.addEventListener(name, (event) => {
+          if (!multiFingers.has(event.pointerId)) return;
+          multiFingers.delete(event.pointerId);
+          const tap = multi.tap;
+          multi.tap = null;
+          multi.drag = null;
+          if (name === "pointerup" && tap && !tap.isMoved && multiFingers.size === 0) {
+            const index = addBoxAt(getImagePoint(event));
+            if (index === -1) return;
+            multi.selected = index;
+            drawMulti();
+          }
+        });
+      });
+      multiZoom.addEventListener("input", () => {
+        const rect = multiStage.getBoundingClientRect();
+        const center = { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2, gap: 1 };
+        // 막대도 두 손가락과 같은 함수로: 칸 가운데를 기준으로 키운다.
+        zoomMultiAt(center, { ...center, gap: Number(multiZoom.value) / multi.zoom });
+      });
+      multiStage.addEventListener("keydown", (event) => {
+        const moves = {
+          ArrowLeft: [-20, 0],
+          ArrowRight: [20, 0],
+          ArrowUp: [0, -20],
+          ArrowDown: [0, 20],
+        };
+        const box = getBoxes()[multi.selected];
+        if (!moves[event.key] || !box) return;
+        event.preventDefault();
+        const [x, y] = moves[event.key];
+        box.x += x / (multi.scale * multi.zoom);
+        box.y += y / (multi.scale * multi.zoom);
+        clampBox(box);
+        drawMulti();
       });
 
       stage.addEventListener("pointerdown", (event) => {
@@ -3311,11 +4821,9 @@
 
       fixForm.addEventListener("submit", async (event) => {
         event.preventDefault();
-        const fields = fixForm.elements;
-        const imprint = fields.imprint.value.trim();
-        const secondImprint = fields.second_imprint.value.trim();
+        const searched = makeSearch(fixForm.elements);
         fixMessage.hidden = true;
-        if (!imprint && !secondImprint) {
+        if (!searched) {
           fixMessage.textContent = "각인을 한 칸 이상 적어 주세요.";
           fixMessage.hidden = false;
           return;
@@ -3323,25 +4831,13 @@
         fixButton.disabled = true;
         fixButton.textContent = "찾고 있어요";
         try {
-          const searched = {
-            // 반대쪽 칸에만 적어도 찾을 수 있게 빈 칸을 앞으로 당긴다.
-            imprint: imprint || secondImprint,
-            second_imprint: imprint ? secondImprint || null : null,
-            color: fields.color.value || null,
-            shape: fields.shape.value || null,
-          };
-          const response = await fetch("/search", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(searched),
-          });
-          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+          const pills = await searchPills(searched);
           pick.searched = {
             ...searched,
             second_color: null,
             second_shape: null,
           };
-          showCandidates(await response.json(), true);
+          showCandidates(pills, true);
           // 칸을 접으면 새 후보가 내 사진 바로 아래에 보인다.
           fixBox.open = false;
           window.scrollTo(0, 0);
