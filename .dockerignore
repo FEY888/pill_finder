@@ -1,0 +1,12 @@
+.venv
+.env*
+.git
+.github
+data/
+**/__pycache__/
+.pytest_cache/
+.ruff_cache/
+tests/
+docs/
+CLAUDE.md
+app/static/hospital/
