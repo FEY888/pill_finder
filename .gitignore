@@ -18,3 +18,6 @@ docs/concepts.md
 
 # 병원 로고·이름 (병원 허락 전까지 공개 저장소에 올리지 않음)
 app/static/hospital/
+
+# 작업 기록 (근무지·실제 사진 이야기가 있어 올리지 않음)
+docs/history.md
