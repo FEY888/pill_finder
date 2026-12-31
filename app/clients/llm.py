@@ -1,6 +1,7 @@
 import base64
 
 from openai import APIError, OpenAI
+from pydantic import ValidationError
 
 from app.config import settings
 from app.schemas import PillFeatures
@@ -39,8 +40,8 @@ def read_pill_photo(photo: bytes, content_type: str) -> PillFeatures:
             text_format=PillFeatures,
             store=False,
         )
-    except APIError as error:
+    except (APIError, ValidationError) as error:
         raise LLMUnavailableError from error
     if response.output_parsed is None:
-        raise LLMUnavailableError("비전 AI가 사진에서 특징을 돌려주지 않았습니다.")
+        raise LLMUnavailableError("AI 답에 약 특징이 없어요.")
     return response.output_parsed

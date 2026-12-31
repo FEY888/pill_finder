@@ -3,6 +3,7 @@ from unittest.mock import patch
 import httpx
 import pytest
 from openai import APITimeoutError
+from pydantic import ValidationError
 
 from app.clients.llm import LLMUnavailableError, read_pill_photo
 from app.schemas import PillFeatures
@@ -65,4 +66,26 @@ def test_no_answer():
     ):
         fake_response = mock_client.responses.parse.return_value
         fake_response.output_parsed = None
+        read_pill_photo(photo=b"fake photo", content_type="image/jpeg")
+
+
+# AI 답변이 양식(색 16개, 모양 11개)에 맞지 않으면 ValidationError 난다.
+# 500으로 응답 오지않게 LLMUnavailableError로 바꿔야 503으로 띄운다.
+def test_wrong_format_error():
+    with pytest.raises(ValidationError) as caught:
+        PillFeatures.model_validate(
+            {
+                "imprint_front": "A15",
+                "imprint_back": None,
+                "color": "형광",
+                "shape": "원형",
+            }
+        )
+    wrong_format = caught.value
+
+    with (
+        patch("app.clients.llm.client") as mock_client,
+        pytest.raises(LLMUnavailableError),
+    ):
+        mock_client.responses.parse.side_effect = wrong_format
         read_pill_photo(photo=b"fake photo", content_type="image/jpeg")
