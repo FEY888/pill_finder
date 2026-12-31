@@ -9,6 +9,32 @@ services:
       - "127.0.0.1:5471:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
+    # DB가 진짜 받을 준비가 됐는지 확인한다. 앱이 이걸 보고 늦게 뜬다.
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build: .
+    env_file: .env
+    # 상자 안에서 DB 주소는 localhost:5471이 아니라 서비스 이름 db와 DB 상자 안의 문 5432다.
+    environment:
+      POSTGRES_HOST: db
+      POSTGRES_PORT: 5432
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+    # 로그가 디스크를 채우지 않게 10MB씩 3개까지만 남긴다.
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
 
 volumes:
   pgdata:
