@@ -41,3 +41,23 @@ def test_no_user_input(caplog):
     assert "SECRET2" not in logs
     assert "/search 200" in logs
     assert "/confirmations 200" in logs
+
+
+# 예상 못한 에러가 나도 500과 요청 번호 남기고 로그에 에러 흐름 붙여서 원인 찾는다.
+def test_logs_error(caplog):
+    caplog.set_level(logging.INFO, logger="app.main")
+
+    with patch("app.routers.pills.search_pills", side_effect=RuntimeError("검색 고장")):
+        response = client.post("/search", json={"imprint": "A15"})
+
+    assert response.status_code == 500
+    request_id = response.headers["X-Request-ID"]
+    errors = []
+    for record in caplog.records:
+        if record.name == "app.main" and record.levelno == logging.ERROR:
+            errors.append(record)
+
+    assert len(errors) == 1
+    assert request_id in errors[0].getMessage()
+    assert errors[0].exc_info is not None
+    assert "POST /search 500" in caplog.text
