@@ -8,9 +8,9 @@
     />
     <meta name="theme-color" content="#2b51bd" />
     <meta name="color-scheme" content="only light" />
-    <meta name="apple-mobile-web-app-title" content="너누구약" />
+    <meta name="apple-mobile-web-app-title" content="PharmAX" />
     <meta name="mobile-web-app-capable" content="yes" />
-    <title>너 누구약?</title>
+    <title>PharmAX 지참약 식별</title>
     <!-- 탭 아이콘은 SVG(어느 크기든 선명), 홈 화면 아이콘은 폰이 PNG만 받아서 따로 둔다 -->
     <link rel="icon" href="/static/icon.svg" type="image/svg+xml" />
     <link rel="icon" href="/static/icon-192.png" type="image/png" sizes="192x192" />
@@ -124,6 +124,14 @@
       .brand em {
         font-style: normal;
         color: #c9ccff;
+      }
+      /* 앱 전체 이름(PharmAX) 옆에 지금 기능(지참약 식별) 이름을 작게 둔다 */
+      .brand-sub {
+        margin-left: 0.3em;
+        font-size: 0.72em;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+        opacity: 0.8;
       }
       h1 {
         position: relative;
@@ -2306,7 +2314,8 @@
                   <rect x="24" y="13" width="4" height="10" fill="#dfe3f4" />
                 </g>
               </svg>
-              <span>너 누구<em>약?</em></span>
+              <span>Pharm<em>AX</em></span>
+              <small class="brand-sub">너 누구약?</small>
             </p>
             <button class="history-link" id="open-history" type="button">
               <svg
