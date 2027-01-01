@@ -9,6 +9,8 @@ services:
       - "127.0.0.1:5471:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
+        # 서버가 재부팅되면 DB도 다시 켠다. 없으면 앱만 켜지고 DB는 꺼진 채로 남는다.
+    restart: unless-stopped
     # DB가 진짜 받을 준비가 됐는지 확인한다. 앱이 이걸 보고 늦게 뜬다.
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
